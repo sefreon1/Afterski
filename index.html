@@ -81,6 +81,43 @@ button:focus-visible{outline:3px solid #9ad7ff;outline-offset:2px}
 #touch div{display:grid;grid-template-columns:repeat(2,72px);gap:10px}
 #touch button{pointer-events:auto;width:72px;height:72px;border-radius:50%;background:rgba(12,28,54,.55);font-size:17px;padding:0}
 #mute{position:fixed;right:12px;bottom:12px;min-height:44px;font-size:15px;padding:6px 14px;background:rgba(12,28,54,.6)}
+#ghost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#dfx{position:fixed;inset:0;pointer-events:none;display:none;-webkit-mask-image:radial-gradient(ellipse at center,transparent 30%,#000 80%);mask-image:radial-gradient(ellipse at center,transparent 30%,#000 80%)}
+.opt{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;margin:0 0 10px}
+.opt>span{font:600 16px 'Barlow Condensed',sans-serif;color:var(--or);padding-top:9px}
+.opt[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 15px 'Barlow',sans-serif;min-height:40px;padding:4px 12px;border-radius:20px;background:#16294a;border:2px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--or);background:#1d3560}
+.tog{display:flex;gap:8px;align-items:center;font-size:15px;margin:0 0 14px;cursor:pointer;min-height:40px}
+.tog input{width:20px;height:20px;accent-color:var(--or)}
+.courses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.course:last-child:nth-child(odd){grid-column:1/-1}
+#bar{background:rgba(30,14,8,.6);justify-content:center}
+.barCard{width:min(780px,100%);background:#2a170e;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border-top:6px solid var(--or);margin:auto}
+.barArt{display:block;width:100%;height:auto}
+.barBody{padding:16px 22px 20px}
+.barTop{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.barTop h2{font:700 34px/1.05 'Barlow Condensed',sans-serif;margin:0}
+.bubble{background:#fff4dc;color:#3b2216;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:15px;max-width:340px}
+.stats{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin:14px 0 10px;align-items:end}
+.stats small{display:block;font-size:13px;opacity:.7}
+.stats b{font:700 30px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.gl{width:42px;height:58px;border:3px solid #f4e6c8;border-top:0;border-radius:0 0 9px 9px;position:relative;overflow:hidden;margin-top:4px}
+.gl i{position:absolute;left:0;right:0;bottom:0;height:0;background:#f2b632;transition:height .4s}
+.gl i::before{content:'';position:absolute;left:0;right:0;top:-5px;height:8px;background:#fff8e8;border-radius:4px}
+.mis{font-size:15px;opacity:.9;margin:0 0 12px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.acts[hidden],.darts[hidden]{display:none}
+.acts button{font-size:18px}
+button:disabled{opacity:.4;cursor:default}
+.acts .go{background:var(--ok);color:#06281a}
+.darts{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#dartC{width:280px;max-width:100%;height:auto;border-radius:50%;cursor:crosshair;touch-action:manipulation}
+.darts>div{flex:1;min-width:200px}
+.darts p{font-size:17px}
+.darts button{margin:6px 6px 0 0}
+@media (max-height:820px) and (min-width:601px){.keys{display:none}}
 @media (max-width:600px){
  .ov{align-items:flex-end;background:linear-gradient(0deg,rgba(9,22,44,.78),transparent 75%)}
  .card{padding:16px}.card h1{font-size:38px}.keys{display:none}
@@ -91,6 +128,7 @@ button:focus-visible{outline:3px solid #9ad7ff;outline-offset:2px}
 </head>
 <body class="menu">
 <canvas id="c"></canvas>
+<canvas id="ghost"></canvas><div id="dfx"></div>
 
 <div class="hud" id="hud">
   <div id="timeBox" class="pill"><div id="big">0:00,00</div><div id="small"></div></div>
@@ -107,6 +145,8 @@ button:focus-visible{outline:3px solid #9ad7ff;outline-offset:2px}
   <div class="card">
     <h1>Afterski</h1>
     <div class="courses" id="courses"></div>
+    <div class="opt"><span>Väder</span><div class="chips" id="wxChips"></div></div>
+    <div class="opt" id="msRow"><span>Uppdrag</span><div class="chips" id="msChips"></div></div>
     <div class="sub" id="cSub"></div>
     <p id="cDesc"></p>
     <div class="keys">
@@ -116,8 +156,9 @@ button:focus-visible{outline:3px solid #9ad7ff;outline-offset:2px}
       <span><kbd>X</kbd></span><span>Grab i luften – håll för fler poäng</span>
       <span><kbd>Esc</kbd></span><span>Paus · <kbd>R</kbd> börja om · <kbd>M</kbd> ljud</span>
     </div>
+    <label class="tog"><input type="checkbox" id="kids"> Varm choklad i stället för öl</label>
     <div class="btns"><button id="startBtn">Starta åket</button></div>
-    <div class="foot" id="menuMsg">Steg 2 av 5 · Alperna, väder och afterski kommer i steg 3</div>
+    <div class="foot" id="menuMsg">Steg 3 av 5 · karriärläge och upplåsningar kommer i steg 4</div>
   </div>
 </div>
 
@@ -136,6 +177,61 @@ button:focus-visible{outline:3px solid #9ad7ff;outline-offset:2px}
     <h2>Paus</h2>
     <p>Ta ett andetag. Backen väntar.</p>
     <div class="btns"><button id="resumeBtn">Fortsätt</button><button class="sec" id="restartBtn">Börja om</button><button class="sec" id="quitBtn">Meny</button></div>
+  </div>
+</div>
+
+<div class="ov" id="bar">
+  <div class="barCard">
+    <svg class="barArt" viewBox="0 0 780 190" aria-hidden="true">
+      <defs>
+        <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3f22"/><stop offset="1" stop-color="#43230f"/></linearGradient>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a7c"/><stop offset=".6" stop-color="#d9708a"/><stop offset="1" stop-color="#f6b07a"/></linearGradient>
+      </defs>
+      <rect width="780" height="190" fill="url(#wd)"/>
+      <g stroke="#2e170a" stroke-width="2" opacity=".45"><path d="M0 46H780M0 88H780M0 130H780"/></g>
+      <rect x="262" y="26" width="200" height="96" rx="6" fill="url(#sk)"/>
+      <circle cx="318" cy="100" r="11" fill="#ffe2a8"/>
+      <path d="M262 122L306 84L334 102L374 66L414 98L440 86L462 100V122Z" fill="#efe7f2"/>
+      <path d="M262 122L290 108L318 116L350 104L390 114L430 106L462 116V122Z" fill="#c9bfd6"/>
+      <rect x="262" y="26" width="200" height="96" rx="6" fill="none" stroke="#2a150a" stroke-width="8"/>
+      <path d="M362 26V122M262 74H462" stroke="#2a150a" stroke-width="5"/>
+      <path d="M0 12Q98 36 195 12T390 12T585 12T780 12" fill="none" stroke="#2a150a" stroke-width="2"/>
+      <g><circle cx="40" cy="20" r="5" fill="#ffd25a"/><circle cx="98" cy="25" r="5" fill="#ff6a5a"/><circle cx="156" cy="20" r="5" fill="#7ad6ff"/><circle cx="234" cy="20" r="5" fill="#ffd25a"/><circle cx="292" cy="25" r="5" fill="#9cf08a"/><circle cx="350" cy="20" r="5" fill="#ff6a5a"/><circle cx="430" cy="20" r="5" fill="#ffd25a"/><circle cx="488" cy="25" r="5" fill="#7ad6ff"/><circle cx="546" cy="20" r="5" fill="#ff6a5a"/><circle cx="624" cy="20" r="5" fill="#9cf08a"/><circle cx="682" cy="25" r="5" fill="#ffd25a"/><circle cx="740" cy="20" r="5" fill="#ff6a5a"/></g>
+      <text x="660" y="74" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="22" fill="#ffd25a">DANSBAND IKVÄLL</text>
+      <rect x="40" y="96" width="9" height="34" fill="#c9ced6"/><rect x="62" y="96" width="9" height="34" fill="#c9ced6"/><rect x="84" y="96" width="9" height="34" fill="#c9ced6"/>
+      <rect x="36" y="88" width="62" height="10" rx="3" fill="#8a5530"/>
+      <g fill="#f2b632"><rect x="112" y="112" width="14" height="20"/><rect x="134" y="114" width="14" height="18"/></g>
+      <g fill="#fff8e8"><rect x="112" y="108" width="14" height="5" rx="2"/><rect x="134" y="110" width="14" height="5" rx="2"/></g>
+      <g><circle cx="196" cy="96" r="12" fill="#f1c7a5"/><path d="M184 92Q196 76 208 92Z" fill="#2a63db"/><rect x="180" y="108" width="32" height="30" rx="11" fill="#2a63db"/>
+         <circle cx="250" cy="98" r="12" fill="#e3b08a"/><path d="M238 94Q250 78 262 94Z" fill="#ffc21a"/><rect x="234" y="110" width="32" height="30" rx="11" fill="#3fd18a"/>
+         <circle cx="480" cy="96" r="12" fill="#f1c7a5"/><path d="M468 92Q480 76 492 92Z" fill="#e5352b"/><rect x="464" y="108" width="32" height="30" rx="11" fill="#8e5bd8"/></g>
+      <rect x="0" y="134" width="530" height="12" fill="#9a6034"/><rect x="0" y="146" width="530" height="44" fill="#2a150a"/>
+      <rect x="540" y="146" width="240" height="44" fill="#5a3218"/>
+      <g><circle cx="590" cy="104" r="12" fill="#f1c7a5"/><rect x="574" y="116" width="32" height="32" rx="10" fill="#e5352b"/><rect x="570" y="122" width="40" height="22" rx="3" fill="#2a2a2a"/><path d="M574 126H606M574 132H606M574 138H606" stroke="#d9d9d9" stroke-width="2"/>
+         <circle cx="660" cy="100" r="12" fill="#e3b08a"/><rect x="644" y="112" width="32" height="34" rx="10" fill="#19b5c9"/><ellipse cx="664" cy="134" rx="12" ry="9" fill="#c9852f"/><path d="M670 130L700 110" stroke="#5a3218" stroke-width="4"/>
+         <circle cx="728" cy="104" r="12" fill="#f1c7a5"/><rect x="712" y="116" width="32" height="30" rx="10" fill="#ffc21a"/><circle cx="728" cy="142" r="14" fill="#f4f4f4" stroke="#2a63db" stroke-width="3"/></g>
+    </svg>
+    <div class="barBody">
+      <div class="barTop"><h2 id="barTitle">Afterski i Våffelstugan</h2><div class="bubble" id="bubble"></div></div>
+      <div class="stats">
+        <div><small>Plånbok</small><b id="bMoney">100 kr</b></div>
+        <div><small id="bDrinkLbl">Öl</small><b id="bBeers">0</b></div>
+        <div><small id="bMeterLbl">Promille</small><div class="gl"><i id="bGlass"></i></div></div>
+      </div>
+      <p class="mis" id="bMission"></p>
+      <div class="acts" id="acts">
+        <button id="aBeer">Beställ öl · 60 kr</button>
+        <button class="sec" id="aWater">Vatten · gratis</button>
+        <button class="sec" id="aKorv">Korv med bröd · 40 kr</button>
+        <button class="sec" id="aDarts">Pilkastning</button>
+        <button class="sec" id="aRound">Bjud alla på en runda · 300 kr</button>
+        <button class="go" id="aLeave">Åk hem till byn</button>
+      </div>
+      <div class="darts" id="darts" hidden>
+        <canvas id="dartC" width="300" height="300"></canvas>
+        <div><p id="dartTxt"></p><button id="dartThrow">Kasta (mellanslag)</button><button class="sec" id="dartBack">Tillbaka</button></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -177,6 +273,26 @@ function parkProfile(kicks,total){
   return profileBase(pts);
 }
 
+/* ================= miljöer, väder, uppdrag ================= */
+const THEMES={
+  salen:{sky:[[0,'#4f6fb0'],[0.38,'#9eaad8'],[0.6,'#eec0c6'],[0.75,'#f6cfc2'],[1,'#f6d6c8']],fog:0xf2cdc4,fogN:140,fogF:700,sun:0xffd6b8,sunI:0.95,hemi:[0xc4d4ff,0xeedad0,0.72],sunDir:[-0.35,0.42,-1],sunVis:[-0.35,0.07,-1],mount:'fells',glow:0.45},
+  alps:{sky:[[0,'#2c67cf'],[0.42,'#7fb0ec'],[0.62,'#cfe2f6'],[0.8,'#e9f1f9'],[1,'#f1f5fa']],fog:0xe4eef8,fogN:200,fogF:950,sun:0xfff3df,sunI:1.15,hemi:[0xcfe3ff,0xe6ecf3,0.68],sunDir:[-0.3,0.85,-0.55],sunVis:[-0.25,0.3,-1],mount:'peaks',glow:0.45},
+  dusk:{sky:[[0,'#1d2550'],[0.35,'#4a3f7a'],[0.58,'#b0628a'],[0.72,'#e98a6e'],[1,'#f2a77a']],fog:0x9a6f86,fogN:90,fogF:520,sun:0xff9a6a,sunI:0.6,hemi:[0x8a8fd0,0x8a6a7a,0.62],sunDir:[-0.35,0.2,-1],sunVis:[-0.35,0.015,-1],mount:'fells',glow:0.12}
+};
+const WEATHER={
+  sol:{name:'Sol',fric:0.25,grip:1,wind:0,fogK:1,sunK:1,snow:0,grey:0,land:0},
+  snofall:{name:'Snöfall',fric:0.42,grip:0.95,wind:0.3,fogK:0.55,sunK:0.7,snow:1,grey:0.35,land:0.12},
+  dimma:{name:'Dimma',fric:0.25,grip:1,wind:0,fogK:0.18,sunK:0.5,snow:0,grey:0.8,land:0},
+  storm:{name:'Snöstorm',fric:0.5,grip:0.9,wind:1,fogK:0.14,sunK:0.4,snow:2,grey:0.75,land:0.1},
+  is:{name:'Isig pist',fric:0.12,grip:0.62,wind:0,fogK:1,sunK:1,snow:0,grey:0,land:-0.1}
+};
+const WX_KEYS=['sol','snofall','dimma','storm','is'];
+const MISSIONS=[{id:'lagom',name:'Lagom är bäst'},{id:'bjud',name:'Bjudrundan'},{id:'pil',name:'Pilkastarkungen'}];
+let kids=store('afterski.kids')==='1';
+function B(){return kids?{one:'choklad',many:'koppar varm choklad',cap:'Varm choklad',meter:'Sockerkick',order:'Beställ varm choklad',col:'#8a5a3a'}:{one:'öl',many:'öl',cap:'Öl',meter:'Promille',order:'Beställ öl',col:'#f2b632'};}
+function missionDesc(id){const b=B();return id==='lagom'?'Drick 2–3 '+b.many+' på afterskin och ta dig sedan hem på under 50 sekunder utan att pistpatrullen stoppar dig.':id==='bjud'?'Samla minst 200 kr i mynt på vägen ner, bjud hela stugan på en runda för 300 kr och ta dig hem.':'Få minst 100 poäng i pilkastning på afterskin och ta dig hem utan en enda krasch.';}
+const popcount=n=>{let c=0;while(n){c+=n&1;n>>=1;}return c;};
+
 /* ================= banor ================= */
 const PARK_KICKS=[{d:140,L:7,h:1.4,w:6,land:0.36},{d:270,L:10,h:2.2,w:7,land:0.45},{d:370,L:10,h:2.2,w:7,land:0.45},{d:510,L:12,h:3.0,w:8,land:0.55},{d:620,L:12,h:3.2,w:8,land:0.55}];
 const COURSES=[
@@ -200,11 +316,26 @@ const COURSES=[
    FZ:-175,ZBOT:-420,bump:0,cx:()=>0,hw:()=>16,
    kicks:[{d:80,L:12,h:3.2,w:9}],
    base:profileBase([[0,0.45],[55,0.45],[66,0.1],[80,0.1],[92,0.15],[104,0.62],[160,0.62],[185,0.05],[420,0]]),
-   stars:[600,1500],bestKey:'afterski.bigair1.best'}
+   stars:[600,1500],bestKey:'afterski.bigair1.best'},
+  {id:'alps1',short:'Storslalom',type:'Tid',mode:'time',theme:'alps',seed:1880,
+   title:'Alperna · Storslalom',sub:'Bana 4 · Storslalom i Alperna',
+   desc:'Brant och snabb världscupsbacke under höga toppar. Bredare portar och högre fart. Se upp för stenblock, glaciärsprickor och korna nere vid byn.',
+   FZ:-1300,ZBOT:-1500,bump:0.35,
+   cx:z=>30*Math.sin(z*0.003)+20*Math.sin(z*0.009+2),hw:z=>28+5*Math.sin(z*0.006),
+   base:profileBase([[0,0.34],[150,0.4],[350,0.33],[550,0.45],[750,0.37],[950,0.44],[1150,0.36],[1300,0.34],[1330,0.05],[1360,0],[1700,0]]),
+   gates:true,gateHalf:3.2,gateGap:[50,62],gateOff:[8,11],alpine:true,par:78,gold:72,bestKey:'afterski.alps1.best',
+   banner:'START  ·  ALPERNA  ·  START',finish:'MÅL  ·  ALPERNA  ·  MÅL',stugaSign:'BERGHÜTTE'},
+  {id:'after1',short:'Afterski',type:'Uppdrag',mode:'afterski',seed:5150,
+   title:'Sälen · Afterski',sub:'Bana 5 · Uppdrag på afterskin',
+   desc:'Åk ner till afterskin och stanna i den orange ringen. Samla mynt på vägen – på afterskin kostar allt pengar. Gör ditt uppdrag och ta dig sedan hem till byn i skymningen. Tar du för många blir det svårt att åka – och pistmaskinerna har redan börjat köra.',
+   FZ:-1250,ZBOT:-1450,bump:0.4,
+   cx:z=>30*Math.sin(z*0.0035+0.6)+12*Math.sin(z*0.012),hw:z=>24+4*Math.sin(z*0.008)+12*Math.exp(-Math.pow((z+620)/45,2)),
+   base:profileBase([[0,0.3],[500,0.3],[575,0.06],[665,0.06],[700,0.3],[1250,0.3],[1280,0.05],[1320,0],[1700,0]]),
+   stuga:{d:620},bestKey:'afterski.after1.best'}
 ];
 
 /* ================= banans tillstånd ================= */
-let C=COURSES[0],FZ=-1200,ZBOT=-1400,KICK=[],RAILS=[],gates=[],buckets=new Map(),fans=[],liftTop=[],chairs=null,world=null,hg=null,NZ=0;
+let STUGA=null,SZ=null,coins=[],movers=[],cracks=[],C=COURSES[0],FZ=-1200,ZBOT=-1400,KICK=[],RAILS=[],gates=[],buckets=new Map(),fans=[],liftTop=[],chairs=null,world=null,hg=null,NZ=0;
 const X0=-260,X1=260,DX=4,ZTOP=80,DZ=4,NX=(X1-X0)/DX,GATE_HALF=2.6,LX=112;
 
 function cx(z){return C.cx(z);}
@@ -255,7 +386,7 @@ const camera=new THREE.PerspectiveCamera(62,1,0.1,3000);
 function gradTex(stops,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,h);stops.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,w,h);return new THREE.CanvasTexture(c);}
 scene.background=gradTex([[0,'#4f6fb0'],[0.38,'#9eaad8'],[0.6,'#eec0c6'],[0.75,'#f6cfc2'],[1,'#f6d6c8']],4,512);
 scene.fog=new THREE.Fog(0xf2cdc4,140,700);
-scene.add(new THREE.HemisphereLight(0xc4d4ff,0xeedad0,0.72));
+const hemi=new THREE.HemisphereLight(0xc4d4ff,0xeedad0,0.72);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd6b8,0.95);
 const SUN_DIR=new THREE.Vector3(-0.35,0.42,-1).normalize();
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -290,9 +421,20 @@ const chairGeo=merge([
 ]);
 const gateMats={r:mat(0xe5352b,{side:THREE.DoubleSide}),b:mat(0x2a63db,{side:THREE.DoubleSide})};
 
+function makeGroomer(lit){
+  const g=new THREE.Group(),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,typeof m==='number'?mat(m):m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
+  add(new THREE.BoxGeometry(2.6,1.2,4.4),0xd8322a,0,1.4,0);add(new THREE.BoxGeometry(2.2,1.3,1.8),0x24303e,0,2.6,0.6);
+  add(new THREE.BoxGeometry(0.8,0.9,5),0x1d1f24,-1.35,0.5,0);add(new THREE.BoxGeometry(0.8,0.9,5),0x1d1f24,1.35,0.5,0);
+  add(new THREE.BoxGeometry(3.6,1.0,0.25),0xd8dde5,0,0.7,-2.8);
+  add(new THREE.BoxGeometry(0.4,0.2,0.4),lit?new THREE.MeshBasicMaterial({color:0xffb020}):0xffa21a,0,3.35,0.6);
+  if(lit){const lm=new THREE.MeshBasicMaterial({color:0xfff2c0});for(const sx of [-0.7,0.7])add(new THREE.BoxGeometry(0.35,0.25,0.05),lm,sx,2.9,-0.33);
+    const L=new THREE.SpotLight(0xfff2c0,1.6,45,0.6,0.5);L.position.set(0,3,-0.5);L.target.position.set(0,0,-14);g.add(L);g.add(L.target);}
+  return g;
+}
+
 /* ================= bygg en bana ================= */
 function buildWorld(course){
-  C=course;FZ=C.FZ;ZBOT=C.ZBOT;NZ=(ZTOP-ZBOT)/DZ;
+  C=course;FZ=C.FZ;ZBOT=C.ZBOT;NZ=Math.ceil((ZTOP-ZBOT)/DZ);
   if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==treeGeo&&o.geometry!==chairGeo)o.geometry.dispose();});}
   world=new THREE.Group();scene.add(world);
   const W=world,R=rng(C.seed);
@@ -315,7 +457,8 @@ function buildWorld(course){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat(0xffffff,{vertexColors:true}));m.receiveShadow=true;W.add(m);
   }
-  const STUGA={x:cx(FZ-95)+34,z:FZ-95};
+  if(C.stuga){const z=-C.stuga.d;STUGA={x:cx(z)+hw(z)+13,z,rot:-Math.PI/2};SZ={x:cx(z)+hw(z)-7,z,r:11};}
+  else{STUGA={x:cx(FZ-95)+34,z:FZ-95,rot:-0.35};SZ=null;}
   // skog
   const trees=[];
   for(let z=ZTOP-6;z>ZBOT+8;z-=4.5){
@@ -324,15 +467,17 @@ function buildWorld(course){
       if(x<X0+6||x>X1-6||Math.abs(x-LX)<9)continue;
       if(Math.hypot(x-STUGA.x,zz-STUGA.z)<16)continue;
       if(zz<FZ+40&&zz>FZ-60&&e<8)continue;
+      if(C.alpine&&(R()>(zz>-450?0.1:0.7)||(zz<FZ-5&&e<70)))continue;
       const s=0.7+R()*0.75;trees.push([x,zz,s]);if(e<26)addObs(x,zz,0.85*s);
     }
   }
   // portar och hinder (slalom)
-  const cannons=[];let groomer=null;
+  const cannons=[],lineObs=[];let groomer=null;
   if(C.gates){
     let gz=-75,side=1;
-    while(gz>FZ+50){gates.push({x:cx(gz)+side*(6+R()*2),z:gz,side});side=-side;gz-=38+R()*12;}
-    for(let i=3;i<gates.length-1;i+=6){const a=gates[i],b=gates[i+1],x=(a.x+b.x)/2,z=(a.z+b.z)/2;trees.push([x,z,0.6]);addObs(x,z,0.51);}
+    const go=C.gateOff||[6,8],gg=C.gateGap||[38,50];
+    while(gz>FZ+50){gates.push({x:cx(gz)+side*(go[0]+R()*(go[1]-go[0])),z:gz,side});side=-side;gz-=gg[0]+R()*(gg[1]-gg[0]);}
+    for(let i=3;i<gates.length-1;i+=6){const a=gates[i],b=gates[i+1],x=(a.x+b.x)/2,z=(a.z+b.z)/2;if(C.alpine)lineObs.push([x,z]);else{trees.push([x,z,0.6]);addObs(x,z,0.51);}}
   }
   if(C.obstacles){
     for(let z=-140,s=1;z>FZ+60;z-=115,s=-s){const x=cx(z)+s*(hw(z)-2);cannons.push({x,z,s});addObs(x,z,1.3);}
@@ -346,7 +491,7 @@ function buildWorld(course){
   }
   const poleGeo=new THREE.CylinderGeometry(0.035,0.035,1.9,6).translate(0,0.95,0),flagGeo=new THREE.PlaneGeometry(0.8,0.62);
   gates.forEach(g=>{const m=g.side>0?gateMats.r:gateMats.b;
-    for(const s of [-1,1]){const x=g.x+s*GATE_HALF,y=groundY(x,g.z);
+    for(const s of [-1,1]){const x=g.x+s*(C.gateHalf||2.6),y=groundY(x,g.z);
       const p=new THREE.Mesh(poleGeo,m);p.position.set(x,y,g.z);p.castShadow=true;W.add(p);
       const f=new THREE.Mesh(flagGeo,m);f.position.set(x+s*0.42,y+1.5,g.z);f.rotation.y=s*0.15;f.castShadow=true;W.add(f);}});
   { // pistmarkeringar
@@ -363,12 +508,68 @@ function buildWorld(course){
     const m=mat(0xffffff,{vertexColors:true});
     cannons.forEach(c=>{const o=new THREE.Mesh(geo,m);o.position.set(c.x,groundY(c.x,c.z),c.z);o.rotation.y=c.s>0?-0.6:0.6;o.castShadow=true;W.add(o);});
   }
-  if(groomer){
-    const g=new THREE.Group(),add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);};
-    add(new THREE.BoxGeometry(2.6,1.2,4.4),0xd8322a,0,1.4,0);add(new THREE.BoxGeometry(2.2,1.3,1.8),0x24303e,0,2.6,0.6);
-    add(new THREE.BoxGeometry(0.8,0.9,5),0x1d1f24,-1.35,0.5,0);add(new THREE.BoxGeometry(0.8,0.9,5),0x1d1f24,1.35,0.5,0);
-    add(new THREE.BoxGeometry(3.6,1.0,0.25),0xd8dde5,0,0.7,-2.8);add(new THREE.BoxGeometry(0.4,0.2,0.4),0xffa21a,0,3.35,0.6);
-    g.position.set(groomer.x,groundY(groomer.x,groomer.z),groomer.z);g.rotation.y=0.25;W.add(g);
+  if(groomer){const g=makeGroomer(false);g.position.set(groomer.x,groundY(groomer.x,groomer.z),groomer.z);g.rotation.y=0.25;W.add(g);}
+  // alpint: stenblock, glaciärsprickor, by och kor
+  cracks=[];coins=[];movers=[];
+  if(C.alpine){
+    const rocks=[];
+    for(let z=ZTOP-10;z>ZBOT+10;z-=6)for(const side of [-1,1]){
+      if(R()>(z>-450?0.9:0.35))continue;
+      const e=1+Math.pow(R(),1.5)*150,zz=z+(R()-0.5)*5,x=cx(zz)+side*(hw(zz)+e);
+      if(Math.abs(x-LX)<9||x<X0+6||x>X1-6||(zz<FZ-5&&e<70))continue;
+      const sc=0.6+R()*1.8;rocks.push([x,zz,sc]);if(e<24)addObs(x,zz,sc*0.9);
+    }
+    for(let z=-120,s=1;z>FZ+80;z-=95,s=-s){const x=cx(z)+s*(hw(z)-2.5),sc=1.1+R()*0.5;rocks.push([x,z,sc]);addObs(x,z,sc*0.9);}
+    lineObs.forEach(([x,z])=>{rocks.push([x,z,0.75]);addObs(x,z,0.55);});
+    const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat(0xffffff),rocks.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),sv=new THREE.Vector3(),eu=new THREE.Euler(),c=new THREE.Color();
+    rocks.forEach((r,i)=>{p.set(r[0],groundY(r[0],r[1])+r[2]*0.25,r[1]);eu.set(R()*3,R()*3,R()*3);q.setFromEuler(eu);sv.set(r[2]*(1+R()*0.4),r[2]*(0.6+R()*0.3),r[2]*(1+R()*0.4));m4.compose(p,q,sv);im.setMatrixAt(i,m4);const v=0.5+R()*0.2;c.setRGB(v,v,v*1.06);im.setColorAt(i,c);});
+    im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;W.add(im);
+    const cm=mat(0x1b4f8f,{emissive:0x0b2a55,emissiveIntensity:0.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    [[-170,1],[-290,-1],[-410,1]].forEach(([z,s])=>{
+      const ng=gates.reduce((b,g)=>!b||Math.abs(g.z-z)<Math.abs(b.z-z)?g:b,null);if(ng)s=ng.x>cx(z)?-1:1;
+      const xa=cx(z)+s*12,xb=cx(z)+s*(hw(z)-1.5),x0=Math.min(xa,xb),x1=Math.max(xa,xb);
+      cracks.push({x0,x1,z0:z-0.8,z1:z+0.8});
+      const slope=(base(z+1)-base(z-1))/2;
+      for(let x=x0;x<x1;x+=2){const w=Math.min(2,x1-x),m=new THREE.Mesh(new THREE.BoxGeometry(w,0.04,1.6),cm);m.position.set(x+w/2,(groundY(x,z)+groundY(x+w,z))/2+0.04,z);m.rotation.x=-Math.atan(slope);W.add(m);}
+    });
+    const chalet=(x,z,rot,sc)=>{const g=new THREE.Group();
+      const b=new THREE.Mesh(new THREE.BoxGeometry(7,3,6),mat(0xf3eee4));b.position.y=1.5;b.castShadow=true;g.add(b);
+      const u=new THREE.Mesh(new THREE.BoxGeometry(7.05,2.4,6.05),mat(0x7a4a2a));u.position.y=4.2;u.castShadow=true;g.add(u);
+      for(const s of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(8.6,0.4,4.4),mat(SNOW));r.position.set(0,6.3,s*1.6);r.rotation.x=s*0.42;r.castShadow=true;g.add(r);}
+      const bal=new THREE.Mesh(new THREE.BoxGeometry(6,0.5,0.8),mat(0x5e3a20));bal.position.set(0,3.3,3.3);g.add(bal);
+      const wm=new THREE.MeshBasicMaterial({color:0xffd27a});[-2,2].forEach(xx=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wm);w.position.set(xx,1.7,3.01);g.add(w);});
+      g.position.set(x,groundY(x,z),z);g.rotation.y=rot;g.scale.setScalar(sc);W.add(g);};
+    for(let i=0;i<8;i++){const s=i%2?1:-1,z=FZ-30-i*18-R()*8,x=cx(z)+s*(hw(z)+12+R()*18);chalet(x,z,(s>0?-Math.PI/2:Math.PI/2)+0.3*(R()-0.5),0.9+R()*0.3);}
+    {const z=FZ-150,x=cx(z)-hw(z)-26,g=new THREE.Group(),white=mat(0xf6f2ea);
+     const nave=new THREE.Mesh(new THREE.BoxGeometry(8,6,14),white);nave.position.y=3;nave.castShadow=true;g.add(nave);
+     const roof=new THREE.Mesh(new THREE.CylinderGeometry(0.01,5.8,3.4,4,1).rotateY(Math.PI/4).scale(1,1,1.75),mat(0x6b4b3a));roof.position.y=7.7;g.add(roof);
+     const tw=new THREE.Mesh(new THREE.BoxGeometry(3.4,14,3.4),white);tw.position.set(0,7,8);tw.castShadow=true;g.add(tw);
+     const sp=new THREE.Mesh(new THREE.ConeGeometry(2.4,6,8),mat(0x3e6b5a));sp.position.set(0,17,8);g.add(sp);
+     const ck=new THREE.Mesh(new THREE.CircleGeometry(0.9,16),mat(0x1d2b4f));ck.position.set(0,11,9.72);g.add(ck);
+     g.position.set(x,groundY(x,z),z);g.rotation.y=Math.PI/2;W.add(g);}
+    const cow=(x,z,rot)=>{const g=new THREE.Group(),wm=mat(0xf4f1ea),bm=mat(0x222222);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.8,1.7),wm);b.position.y=1.05;b.castShadow=true;g.add(b);
+      [[0.3,1.2,0.3],[-0.25,1.1,-0.4],[0.1,1.3,-0.1]].forEach(q=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.45,0.5),bm);sp.position.set(q[0]*1.2,q[1],q[2]*1.2);g.add(sp);});
+      const h=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.6),wm);h.position.set(0,1.35,-1.05);g.add(h);
+      const n=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.25,0.2),mat(0xe8a8a0));n.position.set(0,1.22,-1.38);g.add(n);
+      const bell=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.18,8),mat(0xd9a520,{metalness:0.6,roughness:0.4}));bell.position.set(0,0.95,-0.85);g.add(bell);
+      for(const sx of [-0.3,0.3])for(const sz of [-0.6,0.6]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.7,5),wm);l.position.set(sx,0.35,sz);g.add(l);}
+      g.position.set(x,groundY(x,z),z);g.rotation.y=rot;W.add(g);};
+    [[-1080,1],[-1180,-1]].forEach(([z,s])=>{const x=cx(z)+s*(hw(z)-3);cow(x,z,s*1.2);addObs(x,z,1.4);});
+    for(let i=0;i<5;i++){const s=i%2?1:-1,z=FZ-20-R()*90,x=cx(z)+s*(hw(z)+5+R()*6);cow(x,z,R()*6);}
+  }
+  if(C.mode==='afterski'){
+    const cg=new THREE.CylinderGeometry(0.42,0.42,0.08,16).rotateX(Math.PI/2),cmat=mat(0xffc21a,{metalness:0.7,roughness:0.3,emissive:0x664400,emissiveIntensity:0.5,flatShading:false});
+    for(let d=70,k=0;d<540;d+=58,k++){
+      const off=[-9,6,-3,10,-12,2,8,-6][k%8];
+      for(let j=0;j<4;j++){const z=-(d+j*3.2),x=cx(z)+off+Math.sin(j*0.9)*1.6,m=new THREE.Mesh(cg,cmat);m.position.set(x,groundY(x,z)+1,z);m.castShadow=true;W.add(m);coins.push({x,z,y:m.position.y,m,taken:false});}
+    }
+    const cone=mat(0xff6a2b);
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=SZ.x+Math.cos(a)*SZ.r,z=SZ.z+Math.sin(a)*SZ.r;if(Math.cos(a)>0.55)continue;const m=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.8,8),cone);m.position.set(x,groundY(x,z)+0.4,z);m.castShadow=true;W.add(m);}
+    {const z=SZ.z+75,x=cx(z)+hw(z)-1,y=groundY(x,z);
+     const post=new THREE.Mesh(new THREE.BoxGeometry(0.2,2.6,0.2),mat(0x5a3b28));post.position.set(x,y+1.3,z);W.add(post);
+     const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.05),new THREE.MeshBasicMaterial({map:textTex('AFTERSKI  →',512,160,'#ff5a2c','#ffffff',84),side:THREE.DoubleSide}));sg.position.set(x-0.3,y+2.7,z);sg.rotation.y=0.25;W.add(sg);}
+    for(const [z0,s] of [[-1180,1],[-950,-1]]){const g=makeGroomer(true);g.rotation.y=Math.PI;W.add(g);movers.push({g,z0,z:z0,x:cx(z0)+s*9,s,speed:3.2});}
   }
   // hopp
   const kMat=mat(0xf8faff,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),lipMat=mat(0x2a63db),flagM=mat(0xff6a2b);
@@ -413,8 +614,8 @@ function buildWorld(course){
     const b=new THREE.Mesh(new THREE.PlaneGeometry(2*w,1.6),new THREE.MeshBasicMaterial({map:textTex(text,1024,96,'#'+new THREE.Color(color).getHexString(),'#ffffff',64),side:THREE.DoubleSide}));
     b.position.set(x0,y+h-0.8,z);W.add(b);
   };
-  banner(C.mode==='time'?'START  ·  SÄLEN  ·  START':C.mode==='score'?'SNOWPARK  ·  SÄLEN':'BIG AIR  ·  SÄLEN',-14,0xe5352b,5.2);
-  banner('MÅL  ·  SÄLEN  ·  MÅL',FZ,0x2a63db,6);
+  banner(C.banner||(C.mode==='score'?'SNOWPARK  ·  SÄLEN':C.mode==='bigair'?'BIG AIR  ·  SÄLEN':C.mode==='afterski'?'AFTERSKI-RACET  ·  SÄLEN':'START  ·  SÄLEN  ·  START'),-14,0xe5352b,5.2);
+  banner(C.finish||'MÅL  ·  SÄLEN  ·  MÅL',FZ,0x2a63db,6);
   {const h=new THREE.Mesh(new THREE.BoxGeometry(4,3,3),mat(0x9e2a1f));h.position.set(cx(10),groundY(cx(10),10)+1.5,10);h.castShadow=true;W.add(h);
    const r=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.4,3.6),mat(SNOW));r.position.set(h.position.x,h.position.y+1.7,10);W.add(r);}
   {const pos=[],x0=cx(FZ),w=hw(FZ);
@@ -440,15 +641,17 @@ function buildWorld(course){
   }
   { // våffelstugan – blir afterski i steg 3
     const g=new THREE.Group(),y=groundY(STUGA.x,STUGA.z);
-    const b=new THREE.Mesh(new THREE.BoxGeometry(11,4,7),mat(0x9e2a1f));b.position.y=2;b.castShadow=true;g.add(b);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(11,4,7),mat(C.alpine?0x6b4126:0x9e2a1f));b.position.y=2;b.castShadow=true;g.add(b);
     for(const s of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(12,0.5,4.6),mat(SNOW));r.position.set(0,5.1,s*1.75);r.rotation.x=s*0.62;r.castShadow=true;g.add(r);}
     const win=new THREE.MeshBasicMaterial({color:0xffcf6b});
     [-3.6,-1.4,2.2,4.2].forEach(x=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.1),win);w.position.set(x,2.3,3.51);g.add(w);});
     const door=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.2),mat(0x5a3b28));door.position.set(0.4,1.1,3.51);g.add(door);
-    const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,0.8),new THREE.MeshBasicMaterial({map:textTex('VÅFFELSTUGAN',512,96,'#f4e6c8','#7a2016',58)}));sign.position.set(0.4,3.55,3.52);g.add(sign);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,0.8),new THREE.MeshBasicMaterial({map:textTex(C.stugaSign||'VÅFFELSTUGAN',512,96,'#f4e6c8','#7a2016',58)}));sign.position.set(0.4,3.55,3.52);g.add(sign);
     const ch=new THREE.Mesh(new THREE.BoxGeometry(0.8,2,0.8),mat(0x6e6a68));ch.position.set(3.5,6,0);g.add(ch);
-    g.position.set(STUGA.x,y,STUGA.z);g.rotation.y=-0.35;W.add(g);
-    const lamp=new THREE.PointLight(0xffb85a,1.2,22);lamp.position.set(STUGA.x,y+3,STUGA.z+6);W.add(lamp);
+    if(C.mode==='afterski'){const s2=new THREE.Mesh(new THREE.PlaneGeometry(7,1.5),new THREE.MeshBasicMaterial({map:textTex('AFTERSKI',512,110,'#ff5a2c','#ffffff',86)}));s2.position.set(0,7.3,1.2);g.add(s2);
+      const bl=[0xffd25a,0xff6a5a,0x7ad6ff,0x9cf08a];for(let i=0;i<12;i++){const bb=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,4),new THREE.MeshBasicMaterial({color:bl[i%4]}));bb.position.set(-5.4+i*0.98,4.1-Math.sin(i/11*Math.PI)*0.35,3.75);g.add(bb);}}
+    g.position.set(STUGA.x,y,STUGA.z);g.rotation.y=STUGA.rot;W.add(g);
+    const lamp=new THREE.PointLight(0xffb85a,1.2,26);lamp.position.set(STUGA.x+Math.sin(STUGA.rot)*6,y+3,STUGA.z+Math.cos(STUGA.rot)*6);W.add(lamp);
   }
   // stollift
   liftTop=[];
@@ -481,17 +684,44 @@ function updateChairs(dt){
   chairs.instanceMatrix.needsUpdate=true;
 }
 
-/* ================= fjäll i fjärran & sol ================= */
-const fells=[];
-{const R=rng(99);
- for(let i=0;i<16;i++){
-  const a=-1.9+i*(3.8/15)+(R()-0.5)*0.15,d=780+R()*380,c=new THREE.Color().setHSL(0.66+R()*0.04,0.25,0.78+R()*0.08);
-  const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(c,{fog:false,emissive:c,emissiveIntensity:0.45}));
-  m.scale.set(220+R()*200,70+R()*90,220+R()*160);m.rotation.y=R()*3;scene.add(m);fells.push({m,ox:Math.sin(a)*d,oz:-Math.cos(a)*d,dy:-60-R()*40});
- }}
+/* ================= fjäll, toppar & sol ================= */
+const fells=[];let mountKind=null;
+const peakGeo=merge([[new THREE.ConeGeometry(1,1,6,1).translate(0,0.5,0),0x8d97ad],[new THREE.ConeGeometry(0.48,0.48,6,1).translate(0,0.77,0),0xf4f7ff]]);
+const fellGeo=new THREE.IcosahedronGeometry(1,1);
+function buildMountains(kind){
+  if(kind===mountKind)return;mountKind=kind;
+  fells.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});fells.length=0;
+  const R=rng(99);
+  if(kind==='peaks'){
+    for(let i=0;i<20;i++){const a=-1.95+i*(3.9/19)+(R()-0.5)*0.12,d=1000+R()*500;
+      const m=new THREE.Mesh(peakGeo,mat(0xffffff,{vertexColors:true,fog:false,emissive:0x56627c,emissiveIntensity:0.45}));
+      m.scale.set(240+R()*240,420+R()*380,240+R()*220);m.rotation.y=R()*3;scene.add(m);fells.push({m,ox:Math.sin(a)*d,oz:-Math.cos(a)*d,dy:-300-R()*60});}
+  }else{
+    for(let i=0;i<16;i++){const a=-1.9+i*(3.8/15)+(R()-0.5)*0.15,d=780+R()*380,c=new THREE.Color().setHSL(0.66+R()*0.04,0.25,0.78+R()*0.08);
+      const m=new THREE.Mesh(fellGeo,mat(c,{fog:false,emissive:c,emissiveIntensity:0.45}));
+      m.scale.set(220+R()*200,70+R()*90,220+R()*160);m.rotation.y=R()*3;scene.add(m);fells.push({m,ox:Math.sin(a)*d,oz:-Math.cos(a)*d,dy:-60-R()*40});}
+  }
+}
 const sunSpr=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,250,235,1)');g.addColorStop(0.18,'rgba(255,236,200,1)');g.addColorStop(0.35,'rgba(255,200,170,.45)');g.addColorStop(1,'rgba(255,190,170,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false,transparent:true}));s.scale.set(260,260,1);scene.add(s);return s;})();
 const SUN_VIS=new THREE.Vector3(-0.35,0.07,-1).normalize();
+let TH=THEMES.salen,WX=WEATHER.sol,wxSel=store('afterski.weather')||'sol',wxKey='sol';
+if(!WEATHER[wxSel]&&wxSel!=='slump')wxSel='sol';
+function applyEnv(){
+  const g=WX.grey,gc=new THREE.Color(0xc9cdd5);
+  const stops=TH.sky.map(st=>[st[0],'#'+new THREE.Color(st[1]).lerp(gc,g).getHexString()]);
+  if(scene.background&&scene.background.dispose)scene.background.dispose();
+  scene.background=gradTex(stops,4,512);
+  scene.fog.color.set(TH.fog).lerp(new THREE.Color(0xd5d8de),g);
+  scene.fog.near=TH.fogN*WX.fogK;scene.fog.far=TH.fogF*WX.fogK;
+  sun.color.set(TH.sun);sun.intensity=TH.sunI*WX.sunK;
+  hemi.color.set(TH.hemi[0]);hemi.groundColor.set(TH.hemi[1]);hemi.intensity=TH.hemi[2]*(1+g*0.25);
+  SUN_DIR.set(...TH.sunDir).normalize();SUN_VIS.set(...TH.sunVis).normalize();
+  buildMountains(TH.mount);
+  fells.forEach(f=>{f.m.visible=g<0.5;f.m.material.emissiveIntensity=TH.glow;});
+  sunSpr.visible=WX.sunK>0.8;
+}
+function applyTheme(k){TH=THEMES[k]||THEMES.salen;applyEnv();}
 
 /* ================= skidåkaren ================= */
 const root=new THREE.Group();root.rotation.order='YXZ';scene.add(root);
@@ -587,6 +817,22 @@ function updParticles(dt){
   pGeo.attributes.position.needsUpdate=true;
 }
 
+/* ================= snöfall ================= */
+const SN=4000,snPos=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){snPos[i*3]=(Math.random()-0.5)*60;snPos[i*3+1]=(Math.random()-0.5)*30;snPos[i*3+2]=(Math.random()-0.5)*60;}
+const snGeo=new THREE.BufferGeometry();snGeo.setAttribute('position',new THREE.BufferAttribute(snPos,3));
+const snMat=new THREE.PointsMaterial({color:0xffffff,map:dotTex,size:0.12,transparent:true,opacity:0.9,depthWrite:false,fog:false});
+const snowPts=new THREE.Points(snGeo,snMat);snowPts.frustumCulled=false;snowPts.visible=false;scene.add(snowPts);
+const wrap=(v,c,h)=>c+((v-c+h)%(2*h)+2*h)%(2*h)-h;
+function updSnow(dt,t){
+  if(!WX.snow){snowPts.visible=false;return;}
+  snowPts.visible=true;const storm=WX.snow===2,n=storm?SN:SN/2;snGeo.setDrawRange(0,n);snMat.size=storm?0.16:0.12;
+  const cxp=camera.position.x,cyp=camera.position.y,czp=camera.position.z,wind=storm?9+4*Math.sin(t*0.6):1.2*Math.sin(t*0.3),fall=storm?5:1.6;
+  for(let i=0;i<n;i++){const k=i*3,f=0.7+(i%9)*0.07;
+    snPos[k]=wrap(snPos[k]+wind*f*dt,cxp,30);snPos[k+1]=wrap(snPos[k+1]-fall*f*dt,cyp,15);snPos[k+2]=wrap(snPos[k+2]+Math.sin(t+i)*0.3*dt,czp,30);}
+  snGeo.attributes.position.needsUpdate=true;
+}
+
 /* ================= ljud ================= */
 let AC=null,windG,windF,carveG,muted=false;
 function initAudio(){
@@ -608,17 +854,22 @@ let score=0,mult=1,comboT=0,used={},tricks=0,bestTrick=null,attempt=1,attempts=[
 const keys={left:false,right:false,up:false,down:false,jump:false,grab:false};
 
 function reset(){
-  P={x:cx(0),z:0,y:Hp(cx(0),0),vy:0,v:0,ang:0,steer:0,crash:0,air:false,airT:0,spin:0,spinV:0,flip:0,flipV:0,grabT:0,sw:0,swStart:0,charge:0,grind:null,gt:0,gStart:0,lat:0,bal:0,balMax:0,pitch:0,tuck:false,brake:false};
+  P={x:cx(0),z:0,y:Hp(cx(0),0),vy:0,v:0,ang:0,steer:0,crash:0,air:false,airT:0,spin:0,spinV:0,flip:0,flipV:0,grabT:0,sw:0,swStart:0,charge:0,grind:null,gt:0,gStart:0,lat:0,bal:0,balMax:0,pitch:0,tuck:false,brake:false,wob:0};
   runT=0;penalty=0;missed=0;passed=0;crashes=0;nextGate=0;doneT=0;shown=false;
   score=0;mult=1;comboT=0;used={};tricks=0;bestTrick=null;attemptScore=0;
   tCount=0;lastTr=null;tGeo.setDrawRange(0,0);camH=0;
   $('trick').style.opacity=0;$('balance').style.display='none';$('toast').style.opacity=0;toastT=0;trickT=0;
+  money=100;beers=0;drunk=0;coinMoney=0;roundBought=false;dartsBest=0;dartPrize=false;leg2=false;homeT=0;patrol=false;patrolStrikes=0;missedBar=false;crashesHome=0;swapped=false;swapT=6;hicT=3;simT=0;
+  coins.forEach(c=>{c.taken=false;c.m.visible=true;});movers.forEach(m=>{m.z=m.z0;m.x=cx(m.z0)+m.s*9;});
+  $('bar').classList.remove('on');stopDarts();
+  applyTheme(C.theme||'salen');
   updHUD();
 }
 function startRun(keepAttempts){
   initAudio();
-  if(!keepAttempts){attempt=1;attempts=[];}
+  if(!keepAttempts){attempt=1;attempts=[];wxKey=wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;}
   reset();state='count';countT=keepAttempts?2:3;lastCount=9;paused=false;
+  if(wxKey!=='sol'&&!keepAttempts)toast('Väder: '+WX.name,'good');
   document.body.classList.remove('menu');
   ['menu','result','pause'].forEach(id=>$(id).classList.remove('on'));
 }
@@ -632,6 +883,10 @@ function updHUD(){
     $('l1').textContent='Port '+passed+'/'+gates.length;
     $('l2').textContent=missed?missed+' missad'+(missed>1?'e':''):'';
     $('small').textContent=penalty?'+'+penalty+',0 s straff':'';
+  }else if(C.mode==='afterski'){
+    $('l1').textContent=leg2?'Hemvägen':'Till afterskin';
+    $('l2').textContent=money+' kr · '+beers+' '+B().one;
+    $('small').textContent=MISSIONS.find(m=>m.id===mission).name;
   }else if(C.mode==='score'){
     $('l1').textContent='Kombo x'+mult;$('l2').textContent=tricks?tricks+' trick':'';
     $('small').textContent='';
@@ -641,11 +896,13 @@ function updHUD(){
     $('small').textContent='';
   }
 }
-function crash(msg){P.v*=0.15;P.crash=1.2;crashes++;shake=0.5;toast(msg||'Krasch!','bad');beep(90,0.35,'square',0.2);resetCombo();}
+function crash(msg){P.v*=0.15;P.crash=1.2;crashes++;shake=0.5;toast(msg||'Krasch!','bad');beep(90,0.35,'square',0.2);resetCombo();
+  if(C.mode==='afterski'&&leg2&&state==='run'){crashesHome++;
+    if(drunk>=3){patrolStrikes++;if(patrolStrikes>=2){patrol=true;state='done';doneT=0;P.v=0;toast('Pistpatrullen stoppade dig!','bad');}else toast('Pistpatrullen har ögonen på dig …','bad');}}}
 function resetCombo(){if(mult>1&&C.mode==='score')showTrick('Kombo bruten','','','bad');mult=1;comboT=0;updHUD();}
 function award(name,pts,q,qc){
   if(C.mode==='time'){showTrick(name,'',q,qc);return;}
-  const m=C.mode==='score'?mult:1,got=Math.round(pts*m/10)*10;
+  const m=C.mode==='score'?mult:1,got=Math.round(pts*m*(1+0.05*Math.min(drunk,3))/10)*10;
   score+=got;attemptScore+=got;tricks++;
   if(!bestTrick||got>bestTrick.pts)bestTrick={name,pts:got};
   showTrick(name,'+'+fp(got)+(m>1?'  (x'+m+')':''),q,qc);
@@ -671,7 +928,7 @@ function land(){
   const impact=Math.max(0,-P.vy-8);P.v*=0.97;
   spray(Math.min(30,8+airT*12),0,1.5);
   if(airT>0.25)beep(140,0.12,'sine',0.15);
-  if(err>0.85){crash('Fel landning!');return;}
+  if(err>0.85+WX.land){crash('Fel landning!');return;}
   const deg=Math.abs(k)*180,flips=Math.abs(fk),hasGrab=grab>0.15;
   if(!deg&&!flips&&!hasGrab){if(airT>1.0&&C.mode!=='time')award('Luftfärd',airT*70);return;}
   let name=(P.swStart?'Switch ':'')+(deg?deg+' ':'');
@@ -717,6 +974,14 @@ function simStep(dt){
   }
   if(state==='done'){l=r=u=jmp=grb=false;d=true;}
   if(P.crash>0){P.crash-=dt;if(P.crash>0.5){l=r=u=jmp=grb=false;}}
+  simT+=dt;
+  if(drunk>0.3&&state==='run'){
+    P.wob+=((Math.random()-0.5)*5-P.wob*0.9)*dt;
+    if(drunk>=4.5){swapT-=dt;if(swapT<=0){swapped=!swapped;swapT=swapped?2:5+Math.random()*4;if(swapped)toast('Hoppsan! Vänster och höger bytte plats','bad');}if(swapped){const t=l;l=r;r=t;}}
+    else swapped=false;
+    if(drunk>=5){hicT-=dt;if(hicT<=0){hicT=2+Math.random()*3;if(!P.air)P.ang+=(Math.random()-0.5)*0.3;beep(500,0.06,'square',0.06);}}
+    drunk=Math.max(0,drunk-dt/55);
+  }
 
   // laddning av hopp
   if(jmp&&!P.air)P.charge+=dt;
@@ -746,9 +1011,9 @@ function simStep(dt){
       if(grb)P.grabT+=dt;
       P.tuck=false;P.brake=false;
     }else{
-      P.steer+=(tgt-P.steer)*Math.min(1,dt*9);
+      P.steer+=(clamp(tgt+P.wob*Math.max(0,drunk-1.5)*0.35,-1,1)-P.steer)*Math.min(1,dt*9/(1+0.45*drunk));
       P.tuck=u&&!d;P.brake=d;
-      const rate=(1.75/(1+P.v/26)+0.3)*(P.tuck?0.75:1);
+      const rate=(1.75/(1+P.v/26)+0.3)*(P.tuck?0.75:1)*WX.grip;
       P.ang=clamp(P.ang+P.steer*rate*dt,-1.45,1.45);
     }
     const nfx=Math.sin(P.ang),nfz=-Math.cos(P.ang);
@@ -756,10 +1021,11 @@ function simStep(dt){
     if(!P.air){
       const e=0.6;hx=(Hp(P.x+e,P.z)-Hp(P.x-e,P.z))/(2*e);const hz=(Hp(P.x,P.z+e)-Hp(P.x,P.z-e))/(2*e);
       const sl=hx*nfx+hz*nfz;
-      a+=-9.81*sl/Math.sqrt(1+sl*sl)-0.25-Math.abs(P.steer)*P.v*0.085-(P.brake?6:0);
+      a+=-9.81*sl/Math.sqrt(1+sl*sl)-WX.fric-Math.abs(P.steer)*P.v*0.085*WX.grip-(P.brake?6:0);
     }
     P.v=Math.max(0,P.v+a*dt);
     P.x+=nfx*P.v*dt-(P.air?0:hx*2*dt);P.z+=nfz*P.v*dt;
+    if(WX.wind)P.x+=WX.wind*(1.6*Math.sin(simT*0.6)+0.9*Math.sin(simT*1.7+1))*0.6*dt;
     P.x=clamp(P.x,X0+10,X1-10);
     // vertikalt
     const gH=Hp(P.x,P.z);
@@ -782,6 +1048,8 @@ function simStep(dt){
     }
     // hinder
     if(!P.air){
+      for(const c of cracks)if(P.x>c.x0&&P.x<c.x1&&P.z>c.z0&&P.z<c.z1&&P.crash<=0.2){crash('Glaciärspricka!');P.v=0;P.z=c.z0-0.6;}
+      if(leg2&&state==='run')for(const m of movers){const dx=P.x-m.x,dz=P.z-m.z;if(dx*dx+dz*dz<3.4*3.4&&P.crash<=0.2){crash('Pistmaskinen!');P.x+=(dx>0?1:-1)*2.5;}}
       const bk=Math.floor(P.z/10);
       for(let k=bk-1;k<=bk+1;k++){const arr=buckets.get(k);if(!arr)continue;
         for(const o of arr){const dx=P.x-o.x,dz=P.z-o.z,rr=o.r+0.35;
@@ -794,17 +1062,99 @@ function simStep(dt){
     runT+=dt;
     while(nextGate<gates.length&&P.z<gates[nextGate].z){
       const g=gates[nextGate];
-      if(Math.abs(P.x-g.x)<=GATE_HALF){passed++;beep(1046,0.09,'triangle',0.12);}
+      if(Math.abs(P.x-g.x)<=(C.gateHalf||2.6)){passed++;beep(1046,0.09,'triangle',0.12);}
       else{missed++;penalty+=5;toast('Missad port +5 s','bad');beep(200,0.3,'sawtooth',0.12);}
       nextGate++;updHUD();
+    }
+    if(C.mode==='afterski'){
+      if(!leg2){
+        for(const c of coins){if(c.taken)continue;const dx=P.x-c.x,dz=P.z-c.z;if(dx*dx+dz*dz<2.4&&Math.abs(P.y+1-c.y)<1.8){c.taken=true;c.m.visible=false;money+=10;coinMoney+=10;beep(1320,0.06,'square',0.05);updHUD();}}
+        if(!missedBar&&!P.air&&P.v<5&&Math.hypot(P.x-SZ.x,P.z-SZ.z)<SZ.r){openBar();return;}
+        if(!missedBar&&P.z<SZ.z-35){missedBar=true;toast('Du åkte förbi afterskin!','bad');}
+      }else{homeT+=dt;for(const m of movers){m.z+=m.speed*dt;m.x=cx(m.z)+m.s*9;}}
     }
     if(P.z<FZ&&!P.air){state='done';beep(784,0.18);setTimeout(()=>beep(1046,0.4),180);}
   }else doneT+=dt;
 }
 
+/* ================= afterskin ================= */
+let money=100,beers=0,drunk=0,coinMoney=0,roundBought=false,dartsBest=0,dartPrize=false,leg2=false,homeT=0,patrol=false,patrolStrikes=0,missedBar=false,crashesHome=0,swapped=false,swapT=6,hicT=3,simT=0,beatN=0,nextBeat=0;
+let mission=store('afterski.mission')||'lagom';if(!MISSIONS.some(m=>m.id===mission))mission='lagom';
+const LINES={
+  beer:['Skål! Det här är livet.','En till? Bandet spelar ju vår låt!','Akta dig i backen sen, du …','Har någon sett min mössa?','Dansband och våfflor – bättre blir det inte!','Min kompis säger att han åkte svart pist i morse. Tror du på det?'],
+  kids:['Skål i choklad! Med extra grädde.','Bandet spelar ju vår låt!','Akta dig i backen sen – sockerkicken slår till!','Har någon sett min mössa?','Våfflor och dansband – bättre blir det inte!'],
+  water:['Klokt. Vatten är underskattat.','Ett glas vatten – backen tackar dig.'],korv:['Korv med bröd – fjällens bästa mat.','Senap eller ketchup? Båda!'],
+  round:['EN RUNDA TILL ALLA! Hela stugan jublar.','Du är kvällens hjälte!'],poor:['Plånboken är tom. Samla mynt i backen nästa gång!'],pil:['Snyggt kastat!','Pilarna lyder dig ikväll.']};
+function say(k){const a=LINES[k];$('bubble').textContent=a[Math.floor(Math.random()*a.length)];}
+function clink(){beep(1800,0.08,'triangle',0.08);setTimeout(()=>beep(2400,0.1,'triangle',0.06),50);}
+function openBar(){
+  state='bar';P.v=0;for(const k in keys)keys[k]=false;
+  $('bar').classList.add('on');$('darts').hidden=true;$('acts').hidden=false;
+  $('bubble').textContent=kids?'Välkommen in! Chokladen är varm och bandet spelar.':'Välkommen in! Bandet har precis börjat.';
+  renderBar();beep(523,0.1);setTimeout(()=>beep(659,0.15),120);setTimeout(()=>$('aBeer').focus(),50);
+}
+function renderBar(){
+  const b=B();
+  $('bMoney').textContent=money+' kr';$('bDrinkLbl').textContent=b.cap;$('bBeers').textContent=beers;$('bMeterLbl').textContent=b.meter;
+  $('bGlass').style.height=Math.min(100,drunk/6*100)+'%';$('bGlass').style.background=b.col;
+  $('aBeer').textContent=b.order+' · 60 kr';$('aBeer').disabled=money<60;$('aKorv').disabled=money<40;
+  $('aRound').disabled=money<300||roundBought;$('aRound').textContent=roundBought?'Rundan är bjuden!':'Bjud alla på en runda · 300 kr';
+  $('aDarts').textContent='Pilkastning'+(dartsBest?' · bästa '+dartsBest+' p':'');
+  const m=MISSIONS.find(x=>x.id===mission),bm=$('bMission'),st=document.createElement('b');
+  bm.textContent='';st.textContent='Uppdrag: '+m.name+'. ';bm.append(st,missionDesc(mission));
+  $('barTitle').textContent=kids?'Chokladkväll i Våffelstugan':'Afterski i Våffelstugan';
+}
+function barBeer(){if(money<60){say('poor');return;}money-=60;beers++;drunk+=1;say(kids?'kids':'beer');clink();renderBar();}
+function barWater(){drunk=Math.max(0,drunk-0.5);say('water');renderBar();}
+function barKorv(){if(money<40){say('poor');return;}money-=40;drunk=Math.max(0,drunk-1);say('korv');renderBar();}
+function barRound(){if(money<300||roundBought)return;money-=300;roundBought=true;beers++;drunk+=1;say('round');for(let i=0;i<4;i++)setTimeout(clink,i*120);renderBar();}
+function leaveBar(){
+  $('bar').classList.remove('on');stopDarts();leg2=true;applyTheme('dusk');$('hint').textContent='← → styr · ↑ huka · ↓ broms – ta dig hem till byn, undvik pistmaskinerna';
+  const z=STUGA.z-25;P.x=cx(z);P.z=z;P.y=Hp(P.x,z);P.vy=0;P.v=0;P.ang=0;P.steer=0;P.air=false;P.crash=0;camH=0;first=true;
+  homeT=0;lastTr=null;state='count';countT=2;lastCount=9;updHUD();
+}
+let dartOn=false,dartN=0,dartSum=0,dartHits=[],dartRaf=0,dartT0=0;
+function startDarts(){$('acts').hidden=true;$('darts').hidden=false;dartOn=true;dartN=0;dartSum=0;dartHits=[];dartT0=performance.now();
+  $('dartTxt').textContent='Tre pilar. Kasta när siktet är mitt i prick. Minst 100 poäng vinner 100 kr.';$('dartThrow').disabled=false;$('dartThrow').focus();dartLoop();}
+function stopDarts(){dartOn=false;cancelAnimationFrame(dartRaf);}
+function dartAim(t){const A=12+drunk*16;return [150+A*(Math.sin(t*1.7)*0.8+Math.sin(t*2.9+1)*0.35),150+A*(Math.cos(t*1.3)*0.7+Math.sin(t*3.7)*0.3)];}
+function dartScore(x,y){const r=Math.hypot(x-150,y-150)/130,RR=[0.05,0.11,0.3,0.5,0.75,1],S=[50,30,20,10,5,2];for(let i=0;i<RR.length;i++)if(r<=RR[i])return S[i];return 0;}
+function drawBoard(aim){
+  const c=$('dartC').getContext('2d');c.clearRect(0,0,300,300);
+  const RR=[1,0.75,0.5,0.3,0.11,0.05],col=['#1d1d1d','#e8dcc0','#c8352b','#e8dcc0','#2f8a4a','#c8352b'];
+  c.fillStyle='#3a2414';c.beginPath();c.arc(150,150,148,0,7);c.fill();
+  RR.forEach((r,i)=>{c.fillStyle=col[i];c.beginPath();c.arc(150,150,130*r,0,7);c.fill();});
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;for(let a=0;a<20;a++){c.beginPath();c.moveTo(150,150);c.lineTo(150+Math.cos(a*Math.PI/10)*130,150+Math.sin(a*Math.PI/10)*130);c.stroke();}
+  dartHits.forEach(h=>{c.fillStyle='#ffc21a';c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.arc(h[0],h[1],5,0,7);c.fill();c.stroke();});
+  if(aim){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(aim[0],aim[1],9,0,7);c.moveTo(aim[0]-15,aim[1]);c.lineTo(aim[0]+15,aim[1]);c.moveTo(aim[0],aim[1]-15);c.lineTo(aim[0],aim[1]+15);c.stroke();}
+}
+function dartLoop(){if(!dartOn)return;drawBoard(dartN<3?dartAim((performance.now()-dartT0)/1000):null);dartRaf=requestAnimationFrame(dartLoop);}
+function throwDart(){
+  if(!dartOn||dartN>=3)return;
+  const a=dartAim((performance.now()-dartT0)/1000),j=2+drunk*3,x=a[0]+(Math.random()-0.5)*2*j,y=a[1]+(Math.random()-0.5)*2*j,sc=dartScore(x,y);
+  dartHits.push([x,y]);dartN++;dartSum+=sc;beep(sc>=30?880:sc?520:200,0.1,'triangle',0.12);
+  if(dartN<3){$('dartTxt').textContent='Pil '+dartN+': '+sc+' p · totalt '+dartSum+' p';return;}
+  if(dartSum>dartsBest)dartsBest=dartSum;
+  let msg='Totalt '+dartSum+' poäng. ';
+  if(dartSum>=100&&!dartPrize){dartPrize=true;money+=100;msg+='Du vann 100 kr!';say('pil');}
+  else if(dartSum>=100)msg+='Snyggt – men priset är redan utdelat.';else msg+='Det krävs 100 poäng. Försök igen!';
+  $('dartTxt').textContent=msg;$('dartThrow').disabled=true;$('dartBack').focus();
+}
+function music(){
+  if(!AC||muted||C.mode!=='afterski'||!STUGA||(state!=='run'&&state!=='bar'&&state!=='count'))return;
+  const dist=state==='bar'?0:Math.hypot(P.x-STUGA.x,P.z-STUGA.z);if(dist>150)return;
+  const vol=0.2*(1-dist/150),t=AC.currentTime;if(nextBeat<t)nextBeat=t+0.05;
+  const mel=[392,330,392,440,392,330,294,330,349,294,349,392,349,294,262,294];
+  while(nextBeat<t+0.15){const at=nextBeat;
+    if(beatN%2===0){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(45,at+0.12);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(0.001,at+0.18);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+0.2);}
+    else{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=mel[(beatN>>1)%16]/2;g.gain.setValueAtTime(vol*0.18,at);g.gain.exponentialRampToValueAtTime(0.001,at+0.12);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+0.14);}
+    const o2=AC.createOscillator(),g2=AC.createGain();o2.type='triangle';o2.frequency.value=mel[beatN%16];g2.gain.setValueAtTime(vol*0.3,at);g2.gain.exponentialRampToValueAtTime(0.001,at+0.22);o2.connect(g2).connect(AC.destination);o2.start(at);o2.stop(at+0.24);
+    beatN++;nextBeat+=0.25;}
+}
+
 /* ================= resultat & meny ================= */
 function getBest(c){const v=parseFloat(store(c.bestKey));return isFinite(v)?v:null;}
-function getStars(c){return parseInt(store('afterski.stars.'+c.id))||0;}
+function getStars(c){if(c.mode==='afterski')return popcount(parseInt(store('afterski.missions'))||0);return parseInt(store('afterski.stars.'+c.id))||0;}
 function starSvg(on){return '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'#ffc21a':'#2a3d61')+'" stroke="'+(on?'#ffdf7a':'#3b5180')+'" stroke-width="1"/></svg>';}
 function finishAttempt(){
   if(C.mode==='bigair'){
@@ -817,6 +1167,23 @@ function showResult(){
   shown=true;
   let total,better,st,rows=[],goal;
   const best=getBest(C);
+  const esc0=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  if(C.mode==='afterski'){
+    const fin=leg2&&!patrol,b=B();let goals;
+    if(mission==='lagom')goals=[['2–3 '+b.many+' på afterskin',beers>=2&&beers<=3],['Hem på under 0:50,00',fin&&homeT<=50],['Inte stoppad av pistpatrullen',fin]];
+    else if(mission==='bjud')goals=[['Samlat minst 200 kr i mynt',coinMoney>=200],['Bjudit hela stugan på en runda',roundBought],['Tagit dig hem',fin]];
+    else goals=[['Minst 100 poäng i pilkastning',dartsBest>=100],['Hem utan en enda krasch',fin&&crashesHome===0],['Tagit dig hem',fin]];
+    if(missedBar)goals.unshift(['Stannat på afterskin',false]);
+    const ok=goals.every(g=>g[1]),idx=MISSIONS.findIndex(m=>m.id===mission);
+    let mask=parseInt(store('afterski.missions'))||0;if(ok){mask|=1<<idx;store('afterski.missions',mask);}
+    $('stars').innerHTML=MISSIONS.map((m,i)=>starSvg(mask&(1<<i))).join('');
+    $('resTitle').textContent=patrol?'Pistpatrullen stoppade dig!':missedBar?'Du missade afterskin!':ok?'Uppdraget klart!':'Uppdraget misslyckades';
+    const rs=goals.map(g=>[(g[1]?'✓ ':'✗ ')+g[0],g[1]?'Klart':'Nej']);
+    rs.push([b.cap,String(beers)],['Hemvägen',leg2&&!patrol?fmt(homeT):'–'],['Plånbok',money+' kr'],['Krascher',String(crashes)]);
+    $('rows').innerHTML=rs.map(r=>'<span>'+esc0(r[0])+'</span><span>'+esc0(r[1])+'</span>').join('');
+    $('goal').textContent=(patrol?'Du fick åka räddningspulka ner till byn. Ta det lugnare nästa gång! ':'')+'Klara uppdrag: '+popcount(mask)+' av 3 · varje uppdrag ger en stjärna.';
+    $('result').classList.add('on');$('againBtn').focus();return;
+  }
   if(C.mode==='time'){
     total=runT+penalty;better=best===null||total<best;
     st=1+(total<=C.par?1:0)+(total<=C.gold&&missed===0&&crashes===0?1:0);
@@ -846,25 +1213,32 @@ function showResult(){
 function renderMenu(){
   $('courses').innerHTML=COURSES.map(c=>{
     const b=getBest(c),s=getStars(c);
-    const bt=b===null?'Inget rekord ännu':'Bästa: '+(c.mode==='time'?fmt(b):fp(b));
+    const bt=c.mode==='afterski'?s+' av 3 uppdrag klara':b===null?'Inget rekord ännu':'Bästa: '+(c.mode==='time'?fmt(b):fp(b));
     return '<button class="course" data-id="'+c.id+'" aria-pressed="'+(c===C)+'"><b>'+c.short+'</b><span class="cs">'+[1,2,3].map(i=>i<=s?'<em>★</em>':'★').join('')+'</span><small>'+c.type+' · '+bt+'</small></button>';
   }).join('');
-  $('cSub').textContent=C.sub;$('cDesc').textContent=C.desc;
+  $('cSub').textContent=C.sub;$('cDesc').textContent=C.mode==='afterski'?C.desc+' Uppdrag: '+missionDesc(mission):C.desc;
+  $('wxChips').innerHTML=[...WX_KEYS,'slump'].map(k=>'<button class="chip" data-wx="'+k+'" aria-pressed="'+(wxSel===k)+'">'+(k==='slump'?'Slumpa':WEATHER[k].name)+'</button>').join('');
+  $('msRow').hidden=C.mode!=='afterski';
+  $('msChips').innerHTML=MISSIONS.map(m=>'<button class="chip" data-ms="'+m.id+'" aria-pressed="'+(mission===m.id)+'">'+m.name+'</button>').join('');
+  document.querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{wxSel=b.dataset.wx;store('afterski.weather',wxSel);if(wxSel!=='slump'){wxKey=wxSel;WX=WEATHER[wxSel];applyEnv();}renderMenu();});
+  document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{mission=b.dataset.ms;store('afterski.mission',mission);renderMenu();});
+  $('kids').checked=kids;
   document.querySelectorAll('.course').forEach(b=>b.onclick=()=>selectCourse(b.dataset.id));
 }
 function selectCourse(id){
   const c=COURSES.find(x=>x.id===id)||COURSES[0];
   if(c!==C||!world)buildWorld(c);
+  if(wxSel!=='slump'){wxKey=wxSel;WX=WEATHER[wxSel]||WEATHER.sol;}
   store('afterski.course',c.id);
   document.body.classList.toggle('score',C.mode!=='time');
   $('lTitle').textContent=C.title;
-  $('hint').textContent=C.mode==='time'?'← → styr · ↑ huka · ↓ broms · Mellanslag hopp · Esc paus':'Mellanslag hopp · i luften: ← → skruv · ↑ ↓ volt · X grab';
+  $('hint').textContent=C.mode==='afterski'?'← → styr · ↑ huka · ↓ broms – stanna i den orange ringen vid afterskin':C.mode==='time'?'← → styr · ↑ huka · ↓ broms · Mellanslag hopp · Esc paus':'Mellanslag hopp · i luften: ← → skruv · ↑ ↓ volt · X grab';
   reset();renderMenu();
 }
 
 /* ================= bildruta ================= */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3();
-let animT=0,first=true;
+let animT=0,first=true,dfxS='';
 function visuals(dt){
   animT+=dt;
   const onG=!P.air&&!P.grind,gy=Gv(P.x,P.z),y=onG?gy:P.y;
@@ -906,15 +1280,22 @@ function visuals(dt){
   const k=1-Math.exp(-dt*(state==='menu'?3:7));
   camPos.lerp(cp,k);camLook.lerp(cl,k);camera.position.copy(camPos);
   if(shake>0){shake-=dt;camera.position.x+=(Math.random()-0.5)*shake*0.6;camera.position.y+=(Math.random()-0.5)*shake*0.6;}
+  if(drunk>0.5&&state!=='menu'){camera.position.x+=Math.sin(animT*0.7)*0.12*drunk;camera.position.y+=Math.sin(animT*1.3)*0.05*drunk;}
   camera.lookAt(camLook);
+  if(drunk>0.5&&state!=='menu')camera.rotateZ(Math.sin(animT*1.1)*0.022*drunk);
+  const bl=state==='menu'||state==='bar'?0:Math.max(0,drunk-2)*1.3,blS=bl>0.1?'blur('+bl.toFixed(1)+'px)':'';
+  if(blS!==dfxS){dfxS=blS;const el=$('dfx');el.style.display=blS?'block':'none';el.style.backdropFilter=el.style.webkitBackdropFilter=blS;}
   const fov=62+Math.min(14,P.v*0.45);if(Math.abs(camera.fov-fov)>0.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();}
   sun.target.position.set(P.x,y,P.z);sun.position.copy(sun.target.position).addScaledVector(SUN_DIR,180);
   fells.forEach(f=>f.m.position.set(camera.position.x+f.ox,camera.position.y+f.dy,camera.position.z+f.oz));
   sunSpr.position.copy(camera.position).addScaledVector(SUN_VIS,900);
-  updateChairs(dt);
+  updateChairs(dt);updSnow(dt,animT);music();
+  coins.forEach(c=>{if(!c.taken)c.m.rotation.y+=dt*3;});
+  movers.forEach(m=>m.g.position.set(m.x,groundY(m.x,m.z),m.z));
   if(state==='done'||(P.air&&C.mode==='bigair'))fans.forEach(f=>{f.g.position.y=f.y+Math.max(0,Math.sin(animT*9+f.ph))*0.25;});
   // HUD
-  if(C.mode==='time')$('big').textContent=fmt(state==='run'||state==='done'?runT:0);
+  if(C.mode==='afterski')$('big').textContent=fmt(state==='menu'?0:leg2?homeT:runT);
+  else if(C.mode==='time')$('big').textContent=fmt(state==='run'||state==='done'?runT:0);
   else $('big').textContent=fp(C.mode==='bigair'?attemptScore:score);
   $('comboBar').style.width=(mult>1?clamp(comboT/7,0,1)*100:0)+'%';
   const kmh=Math.round(P.v*3.6);$('spd').firstChild.nodeValue=kmh;$('spdBar').style.width=Math.min(100,kmh/1.1)+'%';
@@ -934,7 +1315,8 @@ function visuals(dt){
   }
 }
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ghost=$('ghost'),gctx=ghost.getContext('2d');
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();ghost.width=Math.max(1,w>>1);ghost.height=Math.max(1,h>>1);}
 addEventListener('resize',resize);resize();
 const STEP=1/120;let acc=0,last=performance.now();
 function frame(now){
@@ -943,6 +1325,10 @@ function frame(now){
   if(!paused){acc+=dt;let n=0;while(acc>=STEP&&n<20){simStep(STEP);acc-=STEP;n++;}if(n>=20)acc=0;}
   visuals(paused?0:dt);
   renderer.render(scene,camera);
+  if(drunk>=3&&(state==='run'||state==='done'||state==='count')){
+    gctx.clearRect(0,0,ghost.width,ghost.height);gctx.drawImage(canvas,0,0,ghost.width,ghost.height);
+    const dx=(10+drunk*5)*Math.sin(animT*0.9);ghost.style.opacity=Math.min(0.45,0.12+(drunk-3)*0.15);ghost.style.transform='translate('+dx.toFixed(1)+'px,'+(dx*0.3).toFixed(1)+'px)';
+  }else if(ghost.style.opacity!=='0')ghost.style.opacity='0';
 }
 
 /* ================= styrning ================= */
@@ -951,6 +1337,7 @@ function setPause(on){if(state!=='run'&&state!=='count'&&!paused)return;paused=o
 addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter')&&state!=='run'&&state!=='count')return;
   if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault();return;}
+  if(state==='bar'){if(e.code==='Space'&&dartOn){e.preventDefault();throwDart();}return;}
   if(e.code==='Space'){
     e.preventDefault();
     if(state==='run'||state==='count'){keys.jump=true;return;}
@@ -966,6 +1353,10 @@ addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false;if(e.code==='S
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='run')setPause(true);});
 $('startBtn').onclick=()=>startRun();$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
 $('resumeBtn').onclick=()=>setPause(false);$('restartBtn').onclick=()=>startRun();$('quitBtn').onclick=toMenu;
+$('aBeer').onclick=barBeer;$('aWater').onclick=barWater;$('aKorv').onclick=barKorv;$('aRound').onclick=barRound;$('aLeave').onclick=leaveBar;
+$('aDarts').onclick=startDarts;$('dartThrow').onclick=throwDart;$('dartC').onclick=throwDart;
+$('dartBack').onclick=()=>{stopDarts();$('darts').hidden=true;$('acts').hidden=false;renderBar();$('aDarts').focus();};
+$('kids').onchange=e=>{kids=e.target.checked;store('afterski.kids',kids?'1':'0');renderMenu();};
 function toggleMute(){muted=!muted;$('mute').textContent='Ljud: '+(muted?'av':'på');}
 $('mute').onclick=()=>{initAudio();toggleMute();$('mute').blur();};
 if(matchMedia('(pointer:coarse)').matches){$('touch').style.display='flex';$('mute').style.bottom='180px';}
@@ -979,7 +1370,9 @@ document.querySelectorAll('#touch button').forEach(b=>{
 const FJ=window.FJ={auto:false,trick:false,start:()=>startRun(),select:selectCourse,
   fast(n){for(let i=0;i<n;i++)simStep(STEP);},
   get P(){return P;},get rails(){return RAILS;},Hp:(x,z)=>Hp(x,z),
-  info(){return {course:C.id,state,runT,penalty,missed,passed,crashes,gates:gates.length,v:P.v,z:P.z,y:P.y,air:P.air,grind:!!P.grind,score,tricks,mult,attempt,attempts:attempts.slice(),best:bestTrick};}};
+  bar:{beer:()=>barBeer(),water:()=>barWater(),korv:()=>barKorv(),round:()=>barRound(),leave:()=>leaveBar(),darts:v=>{dartsBest=v;}},
+  setDrunk(v){drunk=v;},setMoney(v){money=v;},get SZ(){return SZ;},get world(){return world;},get obs(){return buckets;},geo:z=>({cx:cx(z),hw:hw(z),FZ}),gates:()=>gates,
+  info(){return {leg2,money,beers,drunk,homeT,patrol,missedBar,coinMoney,roundBought,crashesHome,wx:wxKey,course:C.id,state,runT,penalty,missed,passed,crashes,gates:gates.length,v:P.v,z:P.z,y:P.y,air:P.air,grind:!!P.grind,score,tricks,mult,attempt,attempts:attempts.slice(),best:bestTrick};}};
 
 selectCourse(store('afterski.course')||'salen1');
 requestAnimationFrame(frame);

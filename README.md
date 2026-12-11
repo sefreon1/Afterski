@@ -26,11 +26,30 @@ På mobil finns knappar på skärmen.
 | Sälen · Slalom | 25 portar, granar, snökanoner, pistmaskin | Tid (+5 s per missad port) |
 | Sälen · Snowpark | 5 hopp, lådor och räcken | Poäng med kombo |
 | Sälen · Big Air | Ett jättehopp | Bästa av 3 försök |
+| Alperna · Storslalom | 22 portar, stenblock, glaciärsprickor, kor | Tid (+5 s per missad port) |
+| Sälen · Afterski | Åk ner till stugan, stanna i ringen, ta dig hem i skymningen | Uppdrag (1 stjärna per klarat uppdrag) |
+
+## Väder
+
+Väljs i menyn före start: **Sol**, **Snöfall**, **Dimma**, **Snöstorm** (sidvind, dålig sikt) och **Isig pist** (mindre grepp, hårdare landningar).
+
+## Afterski
+
+Samla mynt på vägen ner – på afterskin kostar allt pengar. Stanna i den orange ringen vid Våffelstugan för att gå in. Där kan du beställa öl (60 kr), dricka vatten, äta korv med bröd, kasta pil (vinn 100 kr) eller bjuda hela stugan på en runda (300 kr). Sen ska du hem till byn, i mörkret och med pistmaskiner i backen.
+
+Öl gör åkningen svårare: styrningen blir trög, åkaren vinglar, kameran gungar, synen blir dubbel, och vid många öl byter vänster och höger plats och man får hicka. Kraschar man med för mycket i blodet stoppar pistpatrullen en efter andra gången.
+
+Uppdrag:
+- **Lagom är bäst** – 2–3 öl, hem på under 50 sekunder, inte stoppad av patrullen
+- **Bjuda laget** – samla minst 200 kr, bjud på en runda och kom hem
+- **Pilkungen** – minst 100 poäng på pilkastningen och hem utan krasch
+
+Kryssa i *Barnläge* i menyn för att få varm choklad i stället för öl.
 
 ## Plan
 
 1. **Steg 1 – klart:** Sälenbacke med slalomportar, hinder (granar, snökanoner, pistmaskin), tidtagning, stjärnor och rekord
 2. **Steg 2 – klart:** hopp, tricks (skruvar, volter, grabs), räcken och lådor, kombomultiplikator, banorna Snowpark (slopestyle) och Big Air (3 försök)
-3. **Steg 3:** Alperna, väder, fler hinder och **afterski** (uppdrag, öl som gör åkningen svårare, minispel)
+3. **Steg 3 – klart:** Alperna (storslalom med stenblock, glaciärsprickor och kor), fem väderlägen, skymning, och **afterski** med uppdrag, öl som gör åkningen svårare, pilkastning och pistpatrull
 4. **Steg 4:** stjärnor som låser upp banor, karriärläge
 5. **Steg 5:** spöken, dagens utmaning, delad skärm och finputs
