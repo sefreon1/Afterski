@@ -104,6 +104,30 @@ body.shop .hud{display:none}
 .shBuy b.no{color:#ff6a5a}
 .shNote{display:block;margin-top:6px;color:#f4e6c8 !important;text-transform:none !important;letter-spacing:0 !important;font-weight:500 !important;font-size:13px !important}
 .shHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(30,16,8,.7);border-radius:10px;padding:6px 14px;font-size:16px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tab{flex:1;min-height:40px;font-size:19px;background:#16294a;padding:6px 10px}
+.tab[aria-pressed=true]{background:var(--or)}
+.course.lock{opacity:.5}
+#carBox[hidden],.courses[hidden],.opt[hidden]{display:none}
+.evs{display:grid;gap:4px;margin:0 0 10px}
+.ev{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;text-align:left;background:#16294a;border:2px solid transparent;border-radius:10px;padding:4px 10px;min-height:42px;font:600 15px 'Barlow',sans-serif;color:#fff}
+.ev[aria-pressed=true]{border-color:var(--or)}
+.ev:disabled{opacity:.42}
+.ev i{font:700 17px 'Barlow Condensed',sans-serif;font-style:normal;color:#9fb3d9;text-align:center}
+.ev b{font:700 18px 'Barlow Condensed',sans-serif;display:block;line-height:1.1}
+.ev small{display:block;font-size:12px;opacity:.7;font-weight:400}
+.ev em{font:700 16px 'Barlow Condensed',sans-serif;font-style:normal;white-space:nowrap}
+.m1{color:#ffc21a}.m2{color:#dfe7f2}.m3{color:#e0915a}.mo{color:#3fd18a}.mn{color:#9fb3d9}
+.cup{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.cup b{display:block;margin-bottom:4px;color:#ffc21a;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.rk{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rk td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.rk td:first-child{width:28px;color:#9fb3d9;font-weight:700}
+.rk td.fl{width:36px;font-size:11px;opacity:.6}
+.rk td.r{text-align:right}
+.rk tr.me td{color:var(--or);font-weight:700}
+#ranking{margin:4px 0 8px;max-height:168px;overflow:auto}
+#ranking:empty{display:none}
 .gearRow{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 12px;margin:8px 0}
 .gearRow span{font-size:14px;line-height:1.3}
 .gearRow b{color:#ffc21a}
@@ -187,8 +211,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="ov on" id="menu">
   <div class="card">
     <h1>Afterski</h1>
+    <div class="tabs"><button class="tab" data-tab="fri">Fri åkning</button><button class="tab" data-tab="karr">Karriär</button></div>
     <div class="courses" id="courses"></div>
-    <div class="opt"><span>Väder</span><div class="chips" id="wxChips"></div></div>
+    <div id="carBox" hidden><div class="evs" id="evs"></div><div class="cup" id="cup"></div></div>
+    <div class="opt" id="wxRow"><span>Väder</span><div class="chips" id="wxChips"></div></div>
     <div class="opt" id="msRow"><span>Uppdrag</span><div class="chips" id="msChips"></div></div>
     <div class="sub" id="cSub"></div>
     <p id="cDesc"></p>
@@ -202,7 +228,7 @@ button:disabled{opacity:.4;cursor:default}
     <div class="gearRow"><span id="gearInfo"></span></div>
     <label class="tog"><input type="checkbox" id="kids"> Varm choklad i stället för öl</label>
     <div class="btns"><button id="startBtn">Starta åket</button><button class="sec" id="shopBtn">Skidshoppen</button></div>
-    <div class="foot" id="menuMsg">Steg 3 av 5 · tjäna pengar i backen och köp bättre utrustning i skidshoppen</div>
+    <div class="foot" id="menuMsg">Steg 4 av 5 · samla stjärnor för att låsa upp banor och kör karriären mot världseliten</div>
   </div>
 </div>
 
@@ -211,8 +237,9 @@ button:disabled{opacity:.4;cursor:default}
     <h2 id="resTitle">I mål!</h2>
     <div class="stars" id="stars"></div>
     <div class="rows" id="rows"></div>
+    <div id="ranking"></div>
     <p class="goal" id="goal"></p>
-    <div class="btns"><button id="againBtn">Åk igen</button><button class="sec" id="menuBtn">Byt bana</button><button class="sec" id="resShopBtn">Skidshoppen</button></div>
+    <div class="btns"><button id="nextBtn" hidden>Nästa tävling</button><button id="againBtn">Åk igen</button><button class="sec" id="menuBtn">Byt bana</button><button class="sec" id="resShopBtn">Skidshoppen</button></div>
   </div>
 </div>
 
@@ -430,8 +457,42 @@ const COURSES=[
    FZ:-1250,ZBOT:-1450,bump:0.4,
    cx:z=>30*Math.sin(z*0.0035+0.6)+12*Math.sin(z*0.012),hw:z=>24+4*Math.sin(z*0.008)+12*Math.exp(-Math.pow((z+620)/45,2)),
    base:profileBase([[0,0.3],[500,0.3],[575,0.06],[665,0.06],[700,0.3],[1250,0.3],[1280,0.05],[1320,0],[1700,0]]),
-   stuga:{d:620},bestKey:'afterski.after1.best'}
+   stuga:{d:620},bestKey:'afterski.after1.best'},
+  {id:'natt1',short:'Nattslalom',type:'Tid',mode:'time',theme:'dusk',lit:true,seed:9090,
+   title:'Sälen · Nattslalom',sub:'Bana 6 · Slalom i strålkastarljus',
+   desc:'Tätare portar i kvällsmörkret under strålkastarna. Kortare och svängigare än dagslalomen – och svårare att se var nästa port står.',
+   FZ:-1000,ZBOT:-1200,bump:0.45,
+   cx:z=>30*Math.sin(z*0.0055+0.8)+14*Math.sin(z*0.013),hw:z=>23+5*Math.sin(z*0.009),
+   base:null,gates:true,obstacles:true,gateGap:[32,42],gateOff:[6,8.5],par:84,gold:77,bestKey:'afterski.natt1.best',
+   banner:'START  ·  NATTSLALOM  ·  START',finish:'MÅL  ·  NATTSLALOM  ·  MÅL'},
+  {id:'stort1',short:'Störtlopp',type:'Tid',mode:'time',theme:'alps',seed:3141,
+   title:'Alperna · Störtlopp',sub:'Bana 7 · Störtlopp i Alperna',
+   desc:'Den snabbaste banan. Långa svep, få portar och två stora hopp i full fart. Huka så mycket du vågar – men håll dig borta från stenblocken.',
+   FZ:-1500,ZBOT:-1700,bump:0.3,
+   cx:z=>40*Math.sin(z*0.0024+0.4)+12*Math.sin(z*0.007),hw:z=>32+4*Math.sin(z*0.005),
+   base:profileBase([[0,0.36],[200,0.46],[400,0.42],[425,0.22],[455,0.5],[700,0.42],[950,0.46],[1040,0.4],[1065,0.22],[1095,0.5],[1350,0.42],[1500,0.36],[1530,0.05],[1560,0],[1900,0]]),
+   kicks:[{d:440,L:9,h:1.5,w:34},{d:1080,L:9,h:1.7,w:34}],noLineRocks:true,
+   gates:true,gateHalf:4.2,gateGap:[85,105],gateOff:[4,7],alpine:true,par:67,gold:61,bestKey:'afterski.stort1.best',
+   banner:'START  ·  STÖRTLOPP  ·  START',finish:'MÅL  ·  STÖRTLOPP  ·  MÅL',stugaSign:'BERGHÜTTE'}
 ];
+const UNLOCK={salen1:0,park1:1,after1:2,bigair1:3,alps1:5,natt1:7,stort1:10};
+/* ---- karriär ---- */
+const RIVALS=[
+  {n:'Franz Gruber',f:'AUT',sk:0.86,sp:'time'},{n:'Ingrid Ås',f:'NOR',sk:0.8,sp:'park'},{n:'Stina Berg',f:'SWE',sk:0.78,sp:'time'},
+  {n:'Luca Bianchi',f:'ITA',sk:0.74,sp:'time'},{n:'Chloé Martin',f:'FRA',sk:0.7,sp:'park'},{n:'Mia Holm',f:'SWE',sk:0.62,sp:'park'},
+  {n:'Lasse Ek',f:'SWE',sk:0.5,sp:'time'},{n:'Jonas Fjäll',f:'SWE',sk:0.42,sp:'park'},{n:'Kalle Snö',f:'SWE',sk:0.3,sp:'time'}];
+const CAREER=[
+  {id:'k1',name:'Klubbtävlingen',place:'Sälen',course:'salen1',wx:'sol',tier:0,need:5,prize:150,desc:'Säsongens första lopp – klubbens egen slalom. Lugn start, men alla vill vinna hemma.'},
+  {id:'k2',name:'Parkjammet',place:'Sälen',course:'park1',wx:'sol',tier:0.1,need:5,prize:150,desc:'Hela byn tittar på när parkåkarna visar upp sig. Bygg kombo och landa rent.'},
+  {id:'k3',name:'Lagkvällen',place:'Sälen',course:'after1',wx:'sol',mission:'lagom',prize:150,desc:'Laget firar på afterskin. Klara uppdraget Lagom är bäst för att gå vidare.'},
+  {id:'k4',name:'Big Air-showen',place:'Sälen',course:'bigair1',wx:'snofall',tier:0.25,need:4,prize:200,desc:'Kvällsshow under snöfallet. Tre försök, bästa räknas.'},
+  {id:'k5',name:'Sälen Cup',place:'Sälen',course:'natt1',wx:'sol',tier:0.38,need:3,prize:250,desc:'Nattslalom i strålkastarljus. Nu börjar det bli allvar – bara topp 3 går vidare.'},
+  {id:'k6',name:'Alpdebuten',place:'Alperna',course:'alps1',wx:'sol',tier:0.48,need:3,prize:300,desc:'Ditt första lopp i Alperna. Brantare, snabbare och tuffare motstånd.'},
+  {id:'k7',name:'Bjudkvällen',place:'Alperna',course:'after1',wx:'snofall',mission:'bjud',prize:250,desc:'Sponsorn vill se dig bjuda hela stugan. Samla mynt, bjud på en runda och kom hem.'},
+  {id:'k8',name:'Slopestyle-EM',place:'Sälen',course:'park1',wx:'storm',tier:0.62,need:3,prize:400,desc:'EM i slopestyle mitt i en snöstorm. Sidvinden gör hoppen lömska.'},
+  {id:'k9',name:'Världscupen',place:'Alperna',course:'stort1',wx:'dimma',tier:0.76,need:3,prize:500,desc:'Världscupens störtlopp i tät dimma. Dimglasögon kan vara värda pengarna.'},
+  {id:'k10',name:'VM-finalen',place:'Alperna',course:'alps1',wx:'is',tier:0.95,need:1,prize:1000,desc:'Storslalom på isig pist om VM-guldet. Världens bästa står på startlinjen.'}];
+const PTS=[25,18,15,12,10,8,6,4,2,1],PRIZE_K=[1,0.6,0.4,0.25,0.15,0.1,0.06,0.04,0.02,0.01];
 
 /* ================= banans tillstånd ================= */
 let STUGA=null,SZ=null,coins=[],movers=[],cracks=[],C=COURSES[0],FZ=-1200,ZBOT=-1400,KICK=[],RAILS=[],gates=[],buckets=new Map(),fans=[],liftTop=[],chairs=null,world=null,hg=null,NZ=0;
@@ -576,7 +637,7 @@ function buildWorld(course){
     let gz=-75,side=1;
     const go=C.gateOff||[6,8],gg=C.gateGap||[38,50];
     while(gz>FZ+50){gates.push({x:cx(gz)+side*(go[0]+R()*(go[1]-go[0])),z:gz,side});side=-side;gz-=gg[0]+R()*(gg[1]-gg[0]);}
-    for(let i=3;i<gates.length-1;i+=6){const a=gates[i],b=gates[i+1],x=(a.x+b.x)/2,z=(a.z+b.z)/2;if(C.alpine)lineObs.push([x,z]);else{trees.push([x,z,0.6]);addObs(x,z,0.51);}}
+    for(let i=3;i<gates.length-1;i+=6){const a=gates[i],b=gates[i+1],x=(a.x+b.x)/2,z=(a.z+b.z)/2;if(C.alpine){if(!C.noLineRocks)lineObs.push([x,z]);}else{trees.push([x,z,0.6]);addObs(x,z,0.51);}}
   }
   if(C.obstacles){
     for(let z=-140,s=1;z>FZ+60;z-=115,s=-s){const x=cx(z)+s*(hw(z)-2);cannons.push({x,z,s});addObs(x,z,1.3);}
@@ -593,6 +654,15 @@ function buildWorld(course){
     for(const s of [-1,1]){const x=g.x+s*(C.gateHalf||2.6),y=groundY(x,g.z);
       const p=new THREE.Mesh(poleGeo,m);p.position.set(x,y,g.z);p.castShadow=true;W.add(p);
       const f=new THREE.Mesh(flagGeo,m);f.position.set(x+s*0.42,y+1.5,g.z);f.rotation.y=s*0.15;f.castShadow=true;W.add(f);}});
+  if(C.lit){
+    const pts=[];for(let z=-30;z>FZ;z-=45)for(const sd of [-1,1])pts.push([cx(z)+sd*(hw(z)+4),z,sd]);
+    const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1,0.15,9,6).translate(0,4.5,0),mat(0x5a5f68),pts.length);
+    const lamp=new THREE.InstancedMesh(new THREE.BoxGeometry(1.4,0.35,0.6),new THREE.MeshBasicMaterial({color:0xfff2c8}),pts.length);
+    const glow=new THREE.InstancedMesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({map:dotTex,color:0xffe7a8,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}),pts.length);
+    const m4=new THREE.Matrix4();
+    pts.forEach((q,i)=>{const y=groundY(q[0],q[1]);m4.makeTranslation(q[0],y,q[1]);pole.setMatrixAt(i,m4);m4.makeTranslation(q[0]-q[2]*0.6,y+9,q[1]);lamp.setMatrixAt(i,m4);m4.makeTranslation(q[0]-q[2]*0.6,y+8.7,q[1]+0.4);glow.setMatrixAt(i,m4);});
+    [pole,lamp,glow].forEach(o=>{o.frustumCulled=false;W.add(o);});pole.castShadow=true;
+  }
   { // pistmarkeringar
     const geo=merge([[new THREE.CylinderGeometry(0.05,0.05,1.2,5).translate(0,0.6,0),0x222222],[new THREE.CylinderGeometry(0.06,0.06,0.5,5).translate(0,1.45,0),0xe5352b]]);
     const pts=[];for(let z=-20;z>FZ+20;z-=25)for(const s of [-1,1])pts.push([cx(z)+s*(hw(z)+1),z]);
@@ -978,13 +1048,13 @@ function reset(){
 }
 function startRun(keepAttempts){
   initAudio();
-  if(!keepAttempts){attempt=1;attempts=[];wxKey=wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;}
+  if(!keepAttempts){attempt=1;attempts=[];wxKey=carEv?carEv.wx:wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;if(carEv&&carEv.mission)mission=carEv.mission;}
   reset();state='count';countT=keepAttempts?2:3;lastCount=9;paused=false;
   if(wxKey!=='sol'&&!keepAttempts)toast('Väder: '+WX.name,'good');
   document.body.classList.remove('menu');
   ['menu','result','pause'].forEach(id=>$(id).classList.remove('on'));
 }
-function toMenu(){reset();state='menu';paused=false;document.body.classList.add('menu');['result','pause'].forEach(id=>$(id).classList.remove('on'));$('menu').classList.add('on');renderMenu();}
+function toMenu(){if(carEv){carEv=null;menuTab='karr';pickEvent(carSel);}reset();state='menu';paused=false;document.body.classList.add('menu');['result','pause'].forEach(id=>$(id).classList.remove('on'));$('menu').classList.add('on');renderMenu();}
 let toastT=0,trickT=0;
 function toast(t,cls){const el=$('toast');el.textContent=t;el.className=cls||'';el.style.opacity=1;toastT=1.2;}
 function showTrick(name,pts,q,qc){$('tName').textContent=name;$('tPts').textContent=pts||'';$('tQ').textContent=q||'';$('tQ').className=qc||'';$('trick').style.opacity=1;trickT=pts?1.8:0.25;}
@@ -1082,6 +1152,7 @@ function simStep(dt){
   if(FJ.auto&&state==='run'){
     const g=gates[nextGate],tx=g?g.x:cx(P.z-30),tz=g?g.z:P.z-30;
     const diff=Math.atan2(tx-P.x,-(tz-P.z))-P.ang;l=diff<-0.03;r=diff>0.03;u=Math.abs(diff)<0.1;d=false;
+    if(P.air&&!FJ.trick){l=r=u=d=false;}
     if(P.air&&FJ.trick){l=false;r=Math.abs(P.spin)<Math.PI*2-0.1&&P.airT<1.6;u=false;grb=true;}
   }
   if(state==='done'){l=r=u=jmp=grb=false;d=true;}
@@ -1452,6 +1523,36 @@ function music(){
 
 /* ================= resultat & meny ================= */
 function getBest(c){const v=parseFloat(store(c.bestKey));return isFinite(v)?v:null;}
+function totalStars(){return COURSES.reduce((a,c)=>a+getStars(c),0);}
+function isLocked(c){return totalStars()<(UNLOCK[c.id]||0);}
+let career=loadJSON('afterski.career',{res:{}});if(!career.res||typeof career.res!=='object')career={res:{}};
+let carEv=null,carSel=0,menuTab=store('afterski.tab')==='karr'?'karr':'fri';
+function hashS(t){let h=2166136261;for(const ch of t)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
+function evCourse(ev){return COURSES.find(c=>c.id===ev.course);}
+function rivalVal(ev,r){
+  const c=evCourse(ev),R=rng(hashS(ev.id+r.n));R();
+  const spec=(r.sp==='park')===(c.mode!=='time')?0.08:-0.06,q=clamp(ev.tier*0.72+r.sk*0.38+spec+(R()-0.5)*0.24-0.12,0,1.08);
+  if(c.mode==='time')return Math.round((c.gold+(1-q)*(c.par+14-c.gold))*100)/100;
+  return Math.round(c.stars[1]*((c.mode==='bigair'?0.15:0.12)+q));
+}
+function ranking(ev,v){const asc=evCourse(ev).mode==='time',L=RIVALS.map(r=>({n:r.n,f:r.f,v:rivalVal(ev,r)}));L.push({n:'Du',f:'SWE',v,me:true});L.sort((a,b)=>asc?a.v-b.v:b.v-a.v);return L;}
+function evOpen(i){if(i===0)return true;const p=CAREER[i-1],r=career.res[p.id];return !!r&&r.pl>=1&&r.pl<=(p.mission?1:p.need);}
+function standings(){
+  const all=RIVALS.map(r=>({n:r.n,f:r.f,p:0})),me={n:'Du',f:'SWE',p:0,me:true};all.push(me);
+  CAREER.forEach(ev=>{const r=career.res[ev.id];if(!r||ev.mission)return;ranking(ev,r.v).forEach((x,k)=>{(x.me?me:all.find(y=>y.n===x.n)).p+=PTS[k]||0;});});
+  return all.sort((a,b)=>b.p-a.p||(a.me?-1:b.me?1:0));
+}
+const ord=n=>n+(n<=2?':a':':e');
+const evVal=(ev,v)=>evCourse(ev).mode==='time'?fmt(v):fp(v);
+function careerFinish(v,ok){
+  const ev=carEv,i=CAREER.indexOf(ev),prev=career.res[ev.id];let pl,earn=0,L=null;
+  if(ev.mission){pl=ok?1:0;if(ok){if(!prev)earn=ev.prize;career.res[ev.id]={v:1,pl:1};}}
+  else{L=ranking(ev,v);pl=L.findIndex(x=>x.me)+1;const tm=evCourse(ev).mode==='time';
+    const pay=x=>x?Math.round(ev.prize*PRIZE_K[x-1]):0;earn=Math.max(0,pay(pl)-(prev?pay(prev.pl):0));
+    if(!prev||pl<prev.pl||(pl===prev.pl&&(tm?v<prev.v:v>prev.v)))career.res[ev.id]={v,pl};}
+  if(earn)addWallet(earn);store('afterski.career',JSON.stringify(career));
+  return {pl,earn,L,i,next:i<CAREER.length-1&&evOpen(i+1)};
+}
 function getStars(c){if(c.mode==='afterski')return popcount(parseInt(store('afterski.missions'))||0);return parseInt(store('afterski.stars.'+c.id))||0;}
 function starSvg(on){return '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'#ffc21a':'#2a3d61')+'" stroke="'+(on?'#ffdf7a':'#3b5180')+'" stroke-width="1"/></svg>';}
 function finishAttempt(){
@@ -1481,6 +1582,7 @@ function showResult(){
     rs.push([b.cap,String(beers)],['Hemvägen',leg2&&!patrol?fmt(homeT):'–'],['Kvar i fickan',money+' kr'],['Krascher',String(crashes)],['Intjänat'+(isNew?' (ny stjärna!)':''),'+'+kr(earn)],['Plånbok',kr(wallet)]);
     $('rows').innerHTML=rs.map(r=>'<span>'+esc0(r[0])+'</span><span>'+esc0(r[1])+'</span>').join('');
     $('goal').textContent=(patrol?'Du fick åka räddningspulka ner till byn. Ta det lugnare nästa gång! ':'')+'Klara uppdrag: '+popcount(mask)+' av 3 · varje uppdrag ger en stjärna.';
+    careerUI(0,ok);
     $('result').classList.add('on');$('againBtn').focus();return;
   }
   if(C.mode==='time'){
@@ -1509,26 +1611,85 @@ function showResult(){
   const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   $('rows').innerHTML=rows.map(r=>r[2]?'<span class="tot">'+esc(r[0])+'</span><span class="tot">'+esc(r[1])+'</span>':'<span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span>').join('');
   $('goal').textContent=goal;
+  careerUI(total,true);
   $('result').classList.add('on');$('againBtn').focus();
 }
+function careerUI(v,ok){
+  const nb=$('nextBtn'),rk=$('ranking');
+  if(!carEv){rk.innerHTML='';nb.hidden=true;$('againBtn').className='';$('menuBtn').textContent='Byt bana';$('againBtn').textContent='Åk igen';return;}
+  const ev=carEv,R=careerFinish(v,ok),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('menuBtn').textContent='Karriären';$('againBtn').textContent='Försök igen';
+  const last=R.i===CAREER.length-1,rowsEl=$('rows');
+  const wl=[...rowsEl.children].find(e=>e.textContent==='Plånbok');
+  if(R.earn){if(wl)wl.insertAdjacentHTML('beforebegin','<span>Prispengar</span><span>+'+esc(kr(R.earn))+'</span>');else rowsEl.insertAdjacentHTML('beforeend','<span>Prispengar</span><span>+'+esc(kr(R.earn))+'</span>');}
+  if(wl&&wl.nextElementSibling)wl.nextElementSibling.textContent=kr(wallet);
+  if(ev.mission){rk.innerHTML='';$('resTitle').textContent=ev.name+(ok?' – uppdraget klart!':' – uppdraget misslyckades');}
+  else{
+    rk.innerHTML='<table class="rk">'+R.L.map((x,k)=>'<tr'+(x.me?' class="me"':'')+'><td>'+(k+1)+'</td><td class="fl">'+x.f+'</td><td>'+esc(x.n)+'</td><td class="r">'+esc(evVal(ev,x.v))+'</td><td class="r">'+(PTS[k]?PTS[k]+' p':'')+'</td></tr>').join('')+'</table>';
+    $('resTitle').innerHTML=esc(last&&R.pl===1?'Världsmästare! 🥇':R.pl===1?'Seger i '+ev.name+'! 🥇':ord(R.pl)+' plats i '+ev.name+(R.pl<=3?' '+['','🥈','🥉'][R.pl-1]:''));
+  }
+  const S=standings(),me=S.findIndex(x=>x.me)+1;
+  let g=ev.mission?(ok?'Nästa tävling är upplåst.':'Klara uppdraget för att gå vidare.'):last?(R.pl===1?'Du vann VM-guldet! ':'Vinn finalen för att bli världsmästare. '):R.next?'Nästa tävling är upplåst. ':'Du behöver komma topp '+ev.need+' för att gå vidare. ';
+  if(!ev.mission)g+='Cupen: du ligger '+ord(me)+' med '+S[me-1].p+' p'+(me>1?' ('+S[0].n+' leder med '+S[0].p+' p).':'.');
+  if(last&&CAREER.every(e=>career.res[e.id]))g+=me===1?' Du vann hela säsongscupen!':'';
+  $('goal').textContent=g;
+  nb.hidden=!R.next;$('againBtn').className=R.next?'sec':'';if(R.next)setTimeout(()=>nb.focus(),30);
+}
 function renderMenu(){
+  const ts=totalStars(),maxS=COURSES.length*3;
+  document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tab===menuTab);b.onclick=()=>{menuTab=b.dataset.tab;store('afterski.tab',menuTab);if(menuTab==='karr')pickEvent(carSel);else{carEv=null;restoreMission();}renderMenu();};});
+  const kr2=menuTab==='karr';$('courses').hidden=kr2;$('carBox').hidden=!kr2;$('wxRow').hidden=kr2;
+  if(kr2){renderCareer();$('msRow').hidden=true;$('kids').checked=kids;
+    $('gearInfo').innerHTML='Plånbok <b>'+kr(wallet)+'</b> · Skidor: '+gearItem('skidor').name+' · <b>★ '+ts+'</b>/'+maxS;return;}
   $('courses').innerHTML=COURSES.map(c=>{
+    if(isLocked(c))return '<button class="course lock" data-id="'+c.id+'" aria-pressed="'+(c===C)+'"><b>'+c.short+'</b><span class="cs">🔒</span><small>Kräver '+UNLOCK[c.id]+' ★ · du har '+ts+'</small></button>';
     const b=getBest(c),s=getStars(c);
     const bt=c.mode==='afterski'?s+' av 3 uppdrag klara':b===null?'Inget rekord ännu':'Bästa: '+(c.mode==='time'?fmt(b):fp(b));
     return '<button class="course" data-id="'+c.id+'" aria-pressed="'+(c===C)+'"><b>'+c.short+'</b><span class="cs">'+[1,2,3].map(i=>i<=s?'<em>★</em>':'★').join('')+'</span><small>'+c.type+' · '+bt+'</small></button>';
   }).join('');
-  $('cSub').textContent=C.sub;$('cDesc').textContent=C.mode==='afterski'?C.desc+' Uppdrag: '+missionDesc(mission):C.desc;
+  $('cSub').textContent=C.sub;$('cDesc').textContent=isLocked(C)?'Låst. Samla '+(UNLOCK[C.id]-ts)+' stjärn'+(UNLOCK[C.id]-ts>1?'or':'a')+' till för att låsa upp banan. '+C.desc:C.mode==='afterski'?C.desc+' Uppdrag: '+missionDesc(mission):C.desc;
+  $('startBtn').disabled=isLocked(C);$('startBtn').textContent='Starta åket';
   $('wxChips').innerHTML=[...WX_KEYS,'slump'].map(k=>'<button class="chip" data-wx="'+k+'" aria-pressed="'+(wxSel===k)+'">'+(k==='slump'?'Slumpa':WEATHER[k].name)+'</button>').join('');
   $('msRow').hidden=C.mode!=='afterski';
   $('msChips').innerHTML=MISSIONS.map(m=>'<button class="chip" data-ms="'+m.id+'" aria-pressed="'+(mission===m.id)+'">'+m.name+'</button>').join('');
   document.querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{wxSel=b.dataset.wx;store('afterski.weather',wxSel);if(wxSel!=='slump'){wxKey=wxSel;WX=WEATHER[wxSel];applyEnv();}renderMenu();});
   document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{mission=b.dataset.ms;store('afterski.mission',mission);renderMenu();});
   $('kids').checked=kids;
-  $('gearInfo').innerHTML='Plånbok <b>'+kr(wallet)+'</b> · Skidor: '+gearItem('skidor').name;
+  $('gearInfo').innerHTML='Plånbok <b>'+kr(wallet)+'</b> · Skidor: '+gearItem('skidor').name+' · <b>★ '+ts+'</b>/'+maxS;
   document.querySelectorAll('.course').forEach(b=>b.onclick=()=>selectCourse(b.dataset.id));
 }
+function restoreMission(){mission=store('afterski.mission')||'lagom';if(!MISSIONS.some(m=>m.id===mission))mission='lagom';}
+function pickEvent(i){
+  if(!evOpen(i))return;carSel=i;const ev=CAREER[i];
+  const c=COURSES.find(x=>x.id===ev.course);if(c!==C||!world)buildWorld(c);
+  wxKey=ev.wx;WX=WEATHER[ev.wx];applyEnv();document.body.classList.toggle('score',C.mode!=='time');$('lTitle').textContent=ev.name+' · '+ev.place;
+  if(ev.mission)mission=ev.mission;else restoreMission();
+  $('hint').textContent=C.mode==='afterski'?'← → styr · ↑ huka · ↓ broms – stanna i den orange ringen vid afterskin':C.mode==='time'?'← → styr · ↑ huka · ↓ broms · Mellanslag hopp · Esc paus':'Mellanslag hopp · i luften: ← → skruv · ↑ ↓ volt · X grab';
+  reset();
+}
+function renderCareer(){
+  if(!evOpen(carSel))carSel=0;
+  $('evs').innerHTML=CAREER.map((ev,i)=>{const r=career.res[ev.id],op=evOpen(i),c=evCourse(ev);
+    let st='<em class="mn">🔒</em>';
+    if(r&&ev.mission)st='<em class="mo">✓ Klart</em>';
+    else if(r)st='<em class="'+(r.pl<=3?'m'+r.pl:'mn')+'">'+(r.pl<=3?['🥇','🥈','🥉'][r.pl-1]+' ':'')+ord(r.pl)+'</em>';
+    else if(op)st='<em class="mo">▶ Öppen</em>';
+    return '<button class="ev" data-ev="'+i+'" aria-pressed="'+(i===carSel)+'"'+(op?'':' disabled')+'><i>'+(i+1)+'</i><span><b>'+ev.name+'</b><small>'+ev.place+' · '+c.short+' · '+WEATHER[ev.wx].name+'</small></span>'+st+'</button>';}).join('');
+  document.querySelectorAll('.ev').forEach(b=>b.onclick=()=>{pickEvent(+b.dataset.ev);renderMenu();});
+  const S=standings(),myI=S.findIndex(x=>x.me),done=CAREER.some(ev=>career.res[ev.id]&&!ev.mission);
+  const rows=S.slice(0,5);if(myI>=5)rows.push(S[myI]);
+  $('cup').innerHTML='<b>CUPSTÄLLNING</b>'+(done?'<table class="rk">'+rows.map(x=>'<tr'+(x.me?' class="me"':'')+'><td>'+(S.indexOf(x)+1)+'</td><td class="fl">'+x.f+'</td><td>'+x.n+'</td><td class="r">'+x.p+' p</td></tr>').join('')+'</table>':'Kör din första tävling för att komma in i cupen.');
+  const ev=CAREER[carSel],r=career.res[ev.id],c=evCourse(ev);
+  $('cSub').textContent='Tävling '+(carSel+1)+' av '+CAREER.length+' · '+ev.place+' · '+c.title.split(' · ')[1];
+  $('cDesc').textContent=ev.desc+' '+(ev.mission?'Uppdrag: '+missionDesc(ev.mission):'Mål: '+(carSel===CAREER.length-1?'vinn för att bli världsmästare.':'topp '+ev.need+' för att gå vidare.'))+' Väder: '+WEATHER[ev.wx].name+'. Prispengar: '+kr(ev.prize)+(ev.mission?'.':' för vinst.')+(r?' Ditt bästa: '+(ev.mission?'klart':ord(r.pl)+' plats, '+evVal(ev,r.v))+'.':'');
+  $('startBtn').disabled=!evOpen(carSel);$('startBtn').textContent='Starta tävlingen';
+}
+function menuStart(){
+  if(menuTab==='karr'){if(!evOpen(carSel))return;pickEvent(carSel);carEv=CAREER[carSel];startRun();return;}
+  if(isLocked(C))return;carEv=null;startRun();
+}
 function selectCourse(id){
-  const c=COURSES.find(x=>x.id===id)||COURSES[0];
+  const c=COURSES.find(x=>x.id===id)||COURSES[0];carEv=null;restoreMission();
   if(c!==C||!world)buildWorld(c);
   if(wxSel!=='slump'){wxKey=wxSel;WX=WEATHER[wxSel]||WEATHER.sol;}
   store('afterski.course',c.id);
@@ -1647,17 +1808,17 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){
     e.preventDefault();
     if(state==='run'||state==='count'){keys.jump=true;return;}
-    if(state==='menu')startRun();else if(state==='done'&&$('result').classList.contains('on'))startRun();
+    if(state==='menu')menuStart();else if(state==='done'&&$('result').classList.contains('on'))startRun();
     return;
   }
-  if(e.code==='Enter'){if(state==='menu')startRun();else if(state==='done'&&$('result').classList.contains('on'))startRun();}
+  if(e.code==='Enter'){if(state==='menu')menuStart();else if(state==='done'&&$('result').classList.contains('on'))startRun();}
   if(e.code==='KeyR'&&state!=='menu')startRun();
   if(e.code==='Escape'||e.code==='KeyP')setPause(!paused);
   if(e.code==='KeyM')toggleMute();
 });
 addEventListener('keyup',e=>{if(CH_KEYS[e.code]&&chOn)chPress(CH_KEYS[e.code],false);if(KM[e.code])keys[KM[e.code]]=false;if(e.code==='Space')keys.jump=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='run')setPause(true);});
-$('startBtn').onclick=()=>startRun();$('shopBtn').onclick=()=>enterShop();$('resShopBtn').onclick=()=>{reset();enterShop();};$('shAct').onclick=()=>{shopAct();$('shAct').blur();};$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
+$('startBtn').onclick=()=>menuStart();$('nextBtn').onclick=()=>{const i=CAREER.indexOf(carEv)+1;if(i>0&&i<CAREER.length&&evOpen(i)){pickEvent(i);carEv=CAREER[i];startRun();}};$('shopBtn').onclick=()=>enterShop();$('resShopBtn').onclick=()=>{reset();enterShop();};$('shAct').onclick=()=>{shopAct();$('shAct').blur();};$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
 $('resumeBtn').onclick=()=>setPause(false);$('restartBtn').onclick=()=>startRun();$('quitBtn').onclick=toMenu;
 $('aBeer').onclick=barBeer;$('aWater').onclick=barWater;$('aKorv').onclick=barKorv;$('aRound').onclick=barRound;$('aLeave').onclick=leaveBar;
 $('aChal').onclick=openChal;$('chGo').onclick=startChal;$('chBack').onclick=chBackToBar;$('aDarts').onclick=startDarts;$('dartThrow').onclick=throwDart;$('dartC').onclick=throwDart;
@@ -1904,7 +2065,7 @@ const FJ=window.FJ={auto:false,trick:false,start:()=>startRun(),select:selectCou
   fast(n){for(let i=0;i<n;i++)simStep(STEP);},
   get P(){return P;},get rails(){return RAILS;},Hp:(x,z)=>Hp(x,z),
   bar:{beer:()=>barBeer(),water:()=>barWater(),korv:()=>barKorv(),round:()=>barRound(),leave:()=>leaveBar(),darts:v=>{dartsBest=v;}},
-  setDrunk(v){drunk=v;},setMoney(v){money=v;},get SZ(){return SZ;},get world(){return world;},get obs(){return buckets;},shop:{apply:()=>{applyGear();applyEnv();},enter:()=>enterShop(),exit:()=>exitShop(),act:()=>shopAct(),get SP(){return SP;},get sel(){return shopSel&&(shopSel.exit?'exit':shopSel.cat+':'+shopSel.item.id);},get items(){return shopItems.map(i=>({id:i.cat+':'+i.item.id,ip:i.ip}));},get wallet(){return wallet;},set wallet(v){wallet=v;saveGear();},get equip(){return equip;},get owned(){return owned;},get GE(){return GE;}},chal:{offer(id){chOffer=id;chRolled=true;chUsed=false;chWon=false;renderBar();},open:()=>openChal(),start:()=>startChal(),back:()=>chBackToBar(),set auto(v){chAuto=v;},step(sec){for(let i=0;i<sec*60&&chPhase!=='end';i++)chStep(1/60);chDraw();},get state(){return {chOffer,chRolled,chUsed,chWon,chPhase,chOn,beers,t:+chT.toFixed(2),p:chS.p};}},geo:z=>({cx:cx(z),hw:hw(z),FZ}),gates:()=>gates,
+  setDrunk(v){drunk=v;},setMoney(v){money=v;},get SZ(){return SZ;},get world(){return world;},get obs(){return buckets;},career:{start(i){menuTab='karr';pickEvent(i);carEv=CAREER[i];startRun();},get res(){return career.res;},set res(v){career.res=v;store('afterski.career',JSON.stringify(career));},rival:(i)=>RIVALS.map(r=>rivalVal(CAREER[i],r)),standings:()=>standings(),get ev(){return carEv&&carEv.id;},tab(t){menuTab=t;renderMenu();},pick(i){pickEvent(i);renderMenu();}},totalStars:()=>totalStars(),shop:{apply:()=>{applyGear();applyEnv();},enter:()=>enterShop(),exit:()=>exitShop(),act:()=>shopAct(),get SP(){return SP;},get sel(){return shopSel&&(shopSel.exit?'exit':shopSel.cat+':'+shopSel.item.id);},get items(){return shopItems.map(i=>({id:i.cat+':'+i.item.id,ip:i.ip}));},get wallet(){return wallet;},set wallet(v){wallet=v;saveGear();},get equip(){return equip;},get owned(){return owned;},get GE(){return GE;}},chal:{offer(id){chOffer=id;chRolled=true;chUsed=false;chWon=false;renderBar();},open:()=>openChal(),start:()=>startChal(),back:()=>chBackToBar(),set auto(v){chAuto=v;},step(sec){for(let i=0;i<sec*60&&chPhase!=='end';i++)chStep(1/60);chDraw();},get state(){return {chOffer,chRolled,chUsed,chWon,chPhase,chOn,beers,t:+chT.toFixed(2),p:chS.p};}},geo:z=>({cx:cx(z),hw:hw(z),FZ}),gates:()=>gates,
   info(){return {chOffer,chWon,leg2,money,beers,drunk,homeT,patrol,missedBar,coinMoney,roundBought,crashesHome,wx:wxKey,course:C.id,state,runT,penalty,missed,passed,crashes,gates:gates.length,v:P.v,z:P.z,y:P.y,air:P.air,grind:!!P.grind,score,tricks,mult,attempt,attempts:attempts.slice(),best:bestTrick};}};
 
 selectCourse(store('afterski.course')||'salen1');

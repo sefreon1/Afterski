@@ -28,6 +28,29 @@ På mobil finns knappar på skärmen.
 | Sälen · Big Air | Ett jättehopp | Bästa av 3 försök |
 | Alperna · Storslalom | 22 portar, stenblock, glaciärsprickor, kor | Tid (+5 s per missad port) |
 | Sälen · Afterski | Åk ner till stugan, stanna i ringen, ta dig hem i skymningen | Uppdrag (1 stjärna per klarat uppdrag) |
+| Sälen · Nattslalom | 25 täta portar i strålkastarljus | Tid |
+| Alperna · Störtlopp | Långa svep, få portar och två stora hopp | Tid |
+
+Alla banor utom Slalom är låsta i början. Samla stjärnor för att låsa upp dem: Snowpark 1 ★, Afterski 2 ★, Big Air 3 ★, Storslalom 5 ★, Nattslalom 7 ★ och Störtlopp 10 ★.
+
+## Karriär
+
+Under fliken **Karriär** kör du en säsong med tio tävlingar mot nio konkurrenter från Sverige, Norge, Österrike, Frankrike och Italien. Varje tävling har bestämd bana och bestämt väder. Du måste nå en viss placering för att låsa upp nästa tävling, och du kan försöka hur många gånger du vill.
+
+| # | Tävling | Bana | Väder | Krav |
+|---|---|---|---|---|
+| 1 | Klubbtävlingen | Slalom | Sol | Topp 5 |
+| 2 | Parkjammet | Snowpark | Sol | Topp 5 |
+| 3 | Lagkvällen | Afterski | Sol | Uppdraget Lagom är bäst |
+| 4 | Big Air-showen | Big Air | Snöfall | Topp 4 |
+| 5 | Sälen Cup | Nattslalom | Sol | Topp 3 |
+| 6 | Alpdebuten | Storslalom | Sol | Topp 3 |
+| 7 | Bjudkvällen | Afterski | Snöfall | Uppdraget Bjudrundan |
+| 8 | Slopestyle-EM | Snowpark | Snöstorm | Topp 3 |
+| 9 | Världscupen | Störtlopp | Dimma | Topp 3 |
+| 10 | VM-finalen | Storslalom | Isig pist | Vinn för VM-guld |
+
+Efter varje tävling ser du resultatlistan. Placeringarna ger cuppoäng (25, 18, 15, 12 …) och prispengar. Motståndarna blir bättre för varje tävling, så mot slutet behöver du bättre utrustning från skidshoppen.
 
 ## Plånbok och skidshoppen
 
@@ -77,5 +100,5 @@ Kryssa i *Barnläge* i menyn för att få varm choklad i stället för öl.
 1. **Steg 1 – klart:** Sälenbacke med slalomportar, hinder (granar, snökanoner, pistmaskin), tidtagning, stjärnor och rekord
 2. **Steg 2 – klart:** hopp, tricks (skruvar, volter, grabs), räcken och lådor, kombomultiplikator, banorna Snowpark (slopestyle) och Big Air (3 försök)
 3. **Steg 3 – klart:** Alperna (storslalom med stenblock, glaciärsprickor och kor), fem väderlägen, skymning, och **afterski** med uppdrag, öl som gör åkningen svårare, pilkastning och pistpatrull
-4. **Steg 4:** stjärnor som låser upp banor, karriärläge
+4. **Steg 4 – klart:** stjärnor som låser upp banor, två nya banor (Nattslalom och Störtlopp) och karriärläge med tio tävlingar, resultatlistor, cuppoäng och VM-final
 5. **Steg 5:** spöken, dagens utmaning, delad skärm och finputs
