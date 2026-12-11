@@ -105,6 +105,24 @@ body.shop .hud{display:none}
 .shNote{display:block;margin-top:6px;color:#f4e6c8 !important;text-transform:none !important;letter-spacing:0 !important;font-weight:500 !important;font-size:13px !important}
 .shHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(30,16,8,.7);border-radius:10px;padding:6px 14px;font-size:16px;white-space:nowrap}
 .tabs{display:flex;gap:6px;margin:0 0 12px}
+#dayBox[hidden]{display:none}
+.day{background:#16294a;border-radius:12px;padding:10px 14px;margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:15px}
+.day span{opacity:.7}.day b{font-weight:600}
+.day .st{grid-column:1/-1;margin-top:4px;font:700 18px 'Barlow Condensed',sans-serif}
+.st.ok{color:#3fd18a}.st.no{color:#ffc21a}
+#gdelta{position:absolute;top:104px;left:50%;transform:translateX(-50%);font:700 26px 'Barlow Condensed',sans-serif;padding:2px 12px;border-radius:8px;background:rgba(9,22,44,.6);opacity:0;transition:opacity .3s;font-variant-numeric:tabular-nums}
+#gdelta.ahead{color:#3fd18a}#gdelta.behind{color:#ff6a5a}
+body.split .hud{display:none}
+#splitHud{position:fixed;inset:0;pointer-events:none;font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:#fff}
+#splitHud[hidden]{display:none}
+#splitHud .div{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#0b1730}
+.sph{position:absolute;left:12px;background:rgba(9,22,44,.66);border-radius:10px;padding:6px 14px;min-width:170px}
+.sph b{display:block;font-size:16px;letter-spacing:.04em}
+.sph i{font-style:normal;display:block;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.sph small{font-size:15px;opacity:.85}
+#sph0{top:10px}#sph0 b{color:#ff8a5a}#sph1{top:calc(50% + 12px)}#sph1 b{color:#7ab0ff}
+.sph.fin i{color:#3fd18a}
+.keysHint{position:absolute;right:12px;font-size:14px;background:rgba(9,22,44,.55);border-radius:8px;padding:4px 10px}
 .tab{flex:1;min-height:40px;font-size:19px;background:#16294a;padding:6px 10px}
 .tab[aria-pressed=true]{background:var(--or)}
 .course.lock{opacity:.5}
@@ -143,6 +161,7 @@ body.shop .hud{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:600 15px 'Barlow',sans-serif;min-height:40px;padding:4px 12px;border-radius:20px;background:#16294a;border:2px solid transparent}
 .chip[aria-pressed=true]{border-color:var(--or);background:#1d3560}
+.tog[hidden]{display:none}
 .tog{display:flex;gap:8px;align-items:center;font-size:15px;margin:0 0 14px;cursor:pointer;min-height:40px}
 .tog input{width:20px;height:20px;accent-color:var(--or)}
 .courses{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -203,6 +222,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="right" class="pill"><div id="spd">0<small>km/h</small></div><div class="bar"><i id="spdBar"></i></div></div>
   <div id="count"></div>
   <div id="toast"></div>
+  <div id="gdelta"></div>
   <div id="trick"><div id="tName"></div><div id="tPts"></div><div id="tQ"></div></div>
   <div id="balance"><i id="balDot"></i></div>
   <div id="hint" class="pill"></div>
@@ -211,7 +231,8 @@ button:disabled{opacity:.4;cursor:default}
 <div class="ov on" id="menu">
   <div class="card">
     <h1>Afterski</h1>
-    <div class="tabs"><button class="tab" data-tab="fri">Fri åkning</button><button class="tab" data-tab="karr">Karriär</button></div>
+    <div class="tabs"><button class="tab" data-tab="fri">Fri åkning</button><button class="tab" data-tab="karr">Karriär</button><button class="tab" data-tab="dag">Dagens</button></div>
+    <div id="dayBox" hidden></div>
     <div class="courses" id="courses"></div>
     <div id="carBox" hidden><div class="evs" id="evs"></div><div class="cup" id="cup"></div></div>
     <div class="opt" id="wxRow"><span>Väder</span><div class="chips" id="wxChips"></div></div>
@@ -226,9 +247,10 @@ button:disabled{opacity:.4;cursor:default}
       <span><kbd>Esc</kbd></span><span>Paus · <kbd>R</kbd> börja om · <kbd>M</kbd> ljud</span>
     </div>
     <div class="gearRow"><span id="gearInfo"></span></div>
-    <label class="tog"><input type="checkbox" id="kids"> Varm choklad i stället för öl</label>
+    <div class="opt" id="xRow"><span>Extra</span><div class="chips"><button class="chip" id="ghostChip">Spöke</button><button class="chip" id="twoChip">2 spelare</button></div></div>
+    <label class="tog" id="kidsRow"><input type="checkbox" id="kids"> Varm choklad i stället för öl</label>
     <div class="btns"><button id="startBtn">Starta åket</button><button class="sec" id="shopBtn">Skidshoppen</button></div>
-    <div class="foot" id="menuMsg">Steg 4 av 5 · samla stjärnor för att låsa upp banor och kör karriären mot världseliten</div>
+    <div class="foot" id="menuMsg">Steg 5 av 5 · tävla mot ditt spöke, kör dagens utmaning eller spela två på delad skärm</div>
   </div>
 </div>
 
@@ -311,6 +333,12 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 </div>
 
+<div id="splitHud" hidden><div class="div"></div>
+  <div class="sph" id="sph0"><b>SPELARE 1</b><i id="spT0">0:00,00</i><small id="spL0"></small></div>
+  <div class="sph" id="sph1"><b>SPELARE 2</b><i id="spT1">0:00,00</i><small id="spL1"></small></div>
+  <div class="keysHint" style="top:10px">W A S D · mellanslag hopp · Q grab</div>
+  <div class="keysHint" style="top:calc(50% + 12px)">Pilar · Enter hopp · högra Shift grab</div>
+</div>
 <div id="shopHud" hidden>
   <div class="shTop"><div class="shPanel"><small>Plånbok</small><b id="shWallet">0 kr</b></div><div class="shPanel shGear" id="shGear"></div></div>
   <div class="shSay" id="shSay"></div>
@@ -957,6 +985,38 @@ function pose(c,b,t,gb){
   skis[0].rotation.y=-0.32*b;skis[1].rotation.y=0.32*b;
 }
 
+/* ================= spöke, dagens utmaning, delad skärm ================= */
+let ghostOn=store('afterski.ghostOn')!=='0',ghostData=null,ghostRec=null,ghostMesh=null,gdT=0,visPass=0;
+let split=false,twoP=false,SPL=[],curPl=0,splitClones=[],splitWait=0;
+const PAL2={jacket:0x2a63db,pants:0x1d1d1d,ski:0xffd23f,tip:0x1d1d1d,helmet:0xffc21a,lens:0x2a2a2a,beanie:false};
+function palGear(){const S=gearItem('skidor'),Hh=gearItem('hjalm'),G=gearItem('glas'),D=gearItem('drakt');return {jacket:D.col,pants:D.pants,ski:S.col,tip:S.tip,helmet:Hh.col,lens:G.col,beanie:!!Hh.beanie};}
+function paintMain(q){M.jacket.color.setHex(q.jacket);M.pants.color.setHex(q.pants);M.ski.color.setHex(q.ski);M.tip.color.setHex(q.tip);M.helmet.color.setHex(q.helmet);M.lens.color.setHex(q.lens);pompom.visible=!!q.beanie;}
+const ROLE=()=>new Map([[M.jacket,'jacket'],[M.pants,'pants'],[M.ski,'ski'],[M.tip,'tip'],[M.helmet,'helmet'],[M.lens,'lens']]);
+function makeClone(q,label){
+  pose(0.35,0,0,0);const c=root.clone(true),roles=ROLE();
+  const gm=q?null:new THREE.MeshStandardMaterial({color:0x9fe0ff,emissive:0x2a6a9a,emissiveIntensity:0.6,transparent:true,opacity:0.38,depthWrite:false,roughness:0.6});
+  c.traverse(o=>{if(!o.isMesh)return;if(!q){o.material=gm;o.castShadow=false;return;}const r=roles.get(o.material);o.material=o.material.clone();if(r){o.userData.role=r;o.material.color.setHex(q[r]);}});
+  c.position.set(0,0,0);c.rotation.set(0,0,0);
+  if(label){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:textTex(label,256,64,'rgba(9,22,44,.75)','#fff',36),depthTest:false}));sp.scale.set(1.5,0.375,1);sp.position.y=2.3;c.add(sp);}
+  c.visible=false;scene.add(c);return c;
+}
+const DMODS=[{id:'none',name:'Vanliga regler'},{id:'jump',name:'Superhopp: dina hopp blir 40 % högre'},{id:'ice',name:'Blankis: mycket sämre grepp i svängarna'},{id:'slow',name:'Tung snö: mer friktion, svårare att hålla farten'},{id:'mirror',name:'Spegelvänt: vänster och höger har bytt plats'}];
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayKey(){return dateKey(new Date());}
+function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);}
+function dailyFor(key){
+  const R=rng(hashS('dagens'+key));R();R();
+  const ids=['salen1','park1','alps1','natt1','stort1','bigair1'],cid=ids[Math.floor(R()*ids.length)],c=COURSES.find(x=>x.id===cid);
+  const wx=WX_KEYS[Math.floor(R()*WX_KEYS.length)],mod=DMODS[Math.floor(R()*DMODS.length)];
+  const target=c.mode==='time'?c.par+(mod.id==='none'?0:4):Math.round(c.stars[0]*(mod.id==='none'||mod.id==='jump'?1:0.75)/10)*10;
+  return {key,course:cid,wx,mod:mod.id,modName:mod.name,target,c};
+}
+let daily=loadJSON('afterski.daily',{}),dailyEv=null;
+function dailyState(){const k=todayKey();if(daily.key!==k){daily={key:k,best:null,done:false,streak:daily.streak||0,lastDone:daily.lastDone||''};}return daily;}
+function applyDaily(){const m=dailyEv&&dailyEv.mod;if(m==='jump')GE.pop*=1.4;if(m==='ice'){GE.turn*=0.62;GE.carve*=0.55;}if(m==='slow')GE.fric*=2.6;}
+function defaultGE(){return {drag:1,tuck:1,fric:1,turn:1,carve:1,ice:0,pop:1,spin:1,land:0,stab:1,crash:1,keep:0.15,sikt:1};}
+function fmtD(d){return (d<0?'−':'+')+Math.abs(d).toFixed(2).replace('.',',');}
+
 /* ================= skidspår ================= */
 const TMAX=8000;
 const tPos=new Float32Array(TMAX*18),tNor=new Float32Array(TMAX*18);for(let i=1;i<tNor.length;i+=3)tNor[i]=1;
@@ -1047,17 +1107,24 @@ function reset(){
   updHUD();
 }
 function startRun(keepAttempts){
+  if(split&&!keepAttempts){startSplit();return;}
   initAudio();
-  if(!keepAttempts){attempt=1;attempts=[];wxKey=carEv?carEv.wx:wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;if(carEv&&carEv.mission)mission=carEv.mission;}
+  applyGear();if(dailyEv)applyDaily();
+  ghostData=C.mode==='time'&&ghostOn&&!dailyEv?loadJSON('afterski.ghost.'+C.id,null):null;
+  if(ghostData&&!Array.isArray(ghostData.s))ghostData=null;
+  ghostRec=C.mode==='time'&&!dailyEv?{acc:0,s:[],g:[]}:null;
+  if(ghostData&&!ghostMesh)ghostMesh=makeClone(null);
+  $('gdelta').style.opacity=0;gdT=0;
+  if(!keepAttempts){attempt=1;attempts=[];wxKey=dailyEv?dailyEv.wx:carEv?carEv.wx:wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;if(carEv&&carEv.mission)mission=carEv.mission;}
   reset();state='count';countT=keepAttempts?2:3;lastCount=9;paused=false;
   if(wxKey!=='sol'&&!keepAttempts)toast('Väder: '+WX.name,'good');
   document.body.classList.remove('menu');
   ['menu','result','pause'].forEach(id=>$(id).classList.remove('on'));
 }
-function toMenu(){if(carEv){carEv=null;menuTab='karr';pickEvent(carSel);}reset();state='menu';paused=false;document.body.classList.add('menu');['result','pause'].forEach(id=>$(id).classList.remove('on'));$('menu').classList.add('on');renderMenu();}
+function toMenu(){endSplit();if(ghostMesh)ghostMesh.visible=false;applyGear();if(carEv){carEv=null;menuTab='karr';pickEvent(carSel);}if(dailyEv){dailyEv=null;menuTab='dag';pickDaily();}reset();state='menu';paused=false;document.body.classList.add('menu');['result','pause'].forEach(id=>$(id).classList.remove('on'));$('menu').classList.add('on');renderMenu();}
 let toastT=0,trickT=0;
 function toast(t,cls){const el=$('toast');el.textContent=t;el.className=cls||'';el.style.opacity=1;toastT=1.2;}
-function showTrick(name,pts,q,qc){$('tName').textContent=name;$('tPts').textContent=pts||'';$('tQ').textContent=q||'';$('tQ').className=qc||'';$('trick').style.opacity=1;trickT=pts?1.8:0.25;}
+function showTrick(name,pts,q,qc){if(split)name=(curPl?'S2 · ':'S1 · ')+name;$('tName').textContent=name;$('tPts').textContent=pts||'';$('tQ').textContent=q||'';$('tQ').className=qc||'';$('trick').style.opacity=1;trickT=pts?1.8:0.25;}
 function showCount(t){const el=$('count');el.textContent=t;el.style.opacity=1;clearTimeout(showCount.h);showCount.h=setTimeout(()=>el.style.opacity=0,t==='KÖR!'?700:600);}
 function updHUD(){
   if(C.mode==='time'){
@@ -1155,6 +1222,7 @@ function simStep(dt){
     if(P.air&&!FJ.trick){l=r=u=d=false;}
     if(P.air&&FJ.trick){l=false;r=Math.abs(P.spin)<Math.PI*2-0.1&&P.airT<1.6;u=false;grb=true;}
   }
+  if(dailyEv&&dailyEv.mod==='mirror'){const t=l;l=r;r=t;}
   if(state==='done'){l=r=u=jmp=grb=false;d=true;}
   if(P.crash>0){P.crash-=dt;if(P.crash>0.5){l=r=u=jmp=grb=false;}}
   simT+=dt;
@@ -1243,8 +1311,11 @@ function simStep(dt){
   if(C.mode==='score'&&mult>1&&!P.air&&!P.grind){comboT-=dt;if(comboT<=0){mult=1;updHUD();}}
   if(state==='run'){
     runT+=dt;
+    if(ghostRec){ghostRec.acc+=dt;if(ghostRec.acc>=0.05){ghostRec.acc-=0.05;ghostRec.s.push(Math.round(P.x*100)/100,Math.round(P.y*100)/100,Math.round(P.z*100)/100,Math.round(P.ang*1000)/1000);}}
     while(nextGate<gates.length&&P.z<gates[nextGate].z){
       const g=gates[nextGate];
+      if(ghostRec)ghostRec.g.push(Math.round(runT*100)/100);
+      if(ghostData&&ghostData.g&&ghostData.g[nextGate]!==undefined&&!split){const dl=runT-ghostData.g[nextGate],el=$('gdelta');el.textContent=fmtD(dl);el.className=dl<=0?'ahead':'behind';el.style.opacity=1;gdT=2;}
       if(Math.abs(P.x-g.x)<=(C.gateHalf||2.6)){passed++;beep(1046,0.09,'triangle',0.12);}
       else{missed++;penalty+=5;toast('Missad port +5 s','bad');beep(200,0.3,'sawtooth',0.12);}
       nextGate++;updHUD();
@@ -1601,10 +1672,29 @@ function showResult(){
     rows.push([C.mode==='bigair'?'Bästa försök':'Totalt',fp(total),1]);
     goal='★★ '+fp(C.stars[0])+' · ★★★ '+fp(C.stars[1]);
   }
-  if(better&&total>0)store(C.bestKey,total);
+  if(dailyEv){
+    const D=dailyState(),tm=C.mode==='time',ok=tm?total<=dailyEv.target:total>=dailyEv.target;
+    if(D.best===null||(tm?total<D.best:total>D.best))D.best=total;
+    let earn=0;
+    if(ok&&!D.done){D.done=true;D.streak=D.lastDone===yesterdayKey()?(D.streak||0)+1:1;D.lastDone=D.key;earn=300+Math.min(300,50*(D.streak-1));addWallet(earn);}
+    store('afterski.daily',JSON.stringify(D));
+    rows.push(['Dagens mål: '+(tm?'under '+fmt(dailyEv.target):'minst '+fp(dailyEv.target)),ok?'✓ Klarat':'✗ Inte än']);
+    if(earn)rows.push(['Belöning'+(D.streak>1?' ('+D.streak+' dagar i rad!)':''),'+'+kr(earn)]);
+    rows.push(['Plånbok',kr(wallet)]);
+    $('stars').innerHTML='';
+    $('resTitle').textContent=ok?'Dagens utmaning klarad!':'Inte riktigt – försök igen!';
+    $('goal').textContent='Regel idag: '+dailyEv.modName+'. Dagens resultat räknas inte som rekord. Ny utmaning i morgon.';
+    const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    $('rows').innerHTML=rows.map(r=>r[2]?'<span class="tot">'+esc(r[0])+'</span><span class="tot">'+esc(r[1])+'</span>':'<span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span>').join('');
+    careerUI(0,false);$('menuBtn').textContent='Meny';$('againBtn').textContent='Försök igen';
+    $('result').classList.add('on');$('againBtn').focus();return;
+  }
+  if(better&&total>0){store(C.bestKey,total);
+    if(ghostRec&&C.mode==='time'&&ghostRec.s.length>4){try{localStorage.setItem('afterski.ghost.'+C.id,JSON.stringify({t:total,s:ghostRec.s,g:ghostRec.g}));}catch(e){}}}
   if(st>getStars(C))store('afterski.stars.'+C.id,st);
   const newSt=Math.max(0,st-prevSt),earn=30+20*st+100*newSt;addWallet(earn);
   rows.push(['Intjänat'+(newSt?' ('+newSt+' ny'+(newSt>1?'a':'')+' stjärn'+(newSt>1?'or':'a')+'!)':''),'+'+kr(earn)],['Plånbok',kr(wallet)]);
+  if(better&&ghostRec&&C.mode==='time'&&ghostOn)rows.push(['Spöke','Nytt spöke sparat']);
   $('stars').innerHTML=[1,2,3].map(i=>starSvg(i<=st)).join('');
   const clean=C.mode==='time'?missed===0&&crashes===0:crashes===0;
   $('resTitle').innerHTML=(C.mode==='bigair'?'Big Air klart!':clean?'Felfritt åk!':'I mål!')+(better&&total>0?'<span class="rec">Nytt rekord</span>':'');
@@ -1637,8 +1727,10 @@ function careerUI(v,ok){
 }
 function renderMenu(){
   const ts=totalStars(),maxS=COURSES.length*3;
-  document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tab===menuTab);b.onclick=()=>{menuTab=b.dataset.tab;store('afterski.tab',menuTab);if(menuTab==='karr')pickEvent(carSel);else{carEv=null;restoreMission();}renderMenu();};});
-  const kr2=menuTab==='karr';$('courses').hidden=kr2;$('carBox').hidden=!kr2;$('wxRow').hidden=kr2;
+  document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tab===menuTab);b.onclick=()=>{menuTab=b.dataset.tab;store('afterski.tab',menuTab);carEv=null;dailyEv=null;if(menuTab==='karr')pickEvent(carSel);else if(menuTab==='dag')pickDaily();else{restoreMission();selectCourse(store('afterski.course')||'salen1');}renderMenu();};});
+  const kr2=menuTab==='karr',dg=menuTab==='dag';$('courses').hidden=kr2||dg;$('carBox').hidden=!kr2;$('wxRow').hidden=kr2||dg;$('dayBox').hidden=!dg;$('xRow').hidden=kr2||dg;
+  $('kidsRow').hidden=!(C.mode==='afterski');
+  if(dg){renderDaily();$('msRow').hidden=true;$('gearInfo').innerHTML='Plånbok <b>'+kr(wallet)+'</b> · Skidor: '+gearItem('skidor').name+' · <b>★ '+ts+'</b>/'+maxS;return;}
   if(kr2){renderCareer();$('msRow').hidden=true;$('kids').checked=kids;
     $('gearInfo').innerHTML='Plånbok <b>'+kr(wallet)+'</b> · Skidor: '+gearItem('skidor').name+' · <b>★ '+ts+'</b>/'+maxS;return;}
   $('courses').innerHTML=COURSES.map(c=>{
@@ -1648,7 +1740,10 @@ function renderMenu(){
     return '<button class="course" data-id="'+c.id+'" aria-pressed="'+(c===C)+'"><b>'+c.short+'</b><span class="cs">'+[1,2,3].map(i=>i<=s?'<em>★</em>':'★').join('')+'</span><small>'+c.type+' · '+bt+'</small></button>';
   }).join('');
   $('cSub').textContent=C.sub;$('cDesc').textContent=isLocked(C)?'Låst. Samla '+(UNLOCK[C.id]-ts)+' stjärn'+(UNLOCK[C.id]-ts>1?'or':'a')+' till för att låsa upp banan. '+C.desc:C.mode==='afterski'?C.desc+' Uppdrag: '+missionDesc(mission):C.desc;
-  $('startBtn').disabled=isLocked(C);$('startBtn').textContent='Starta åket';
+  const canSplit=C.mode==='time'||C.mode==='score';
+  $('ghostChip').setAttribute('aria-pressed',ghostOn);$('ghostChip').textContent='Spöke: '+(ghostOn?'på':'av');
+  $('twoChip').setAttribute('aria-pressed',twoP&&canSplit);$('twoChip').textContent='2 spelare: '+(twoP&&canSplit?'på':'av');$('twoChip').disabled=!canSplit;
+  $('startBtn').disabled=isLocked(C);$('startBtn').textContent=twoP&&canSplit?'Starta – 2 spelare':'Starta åket';
   $('wxChips').innerHTML=[...WX_KEYS,'slump'].map(k=>'<button class="chip" data-wx="'+k+'" aria-pressed="'+(wxSel===k)+'">'+(k==='slump'?'Slumpa':WEATHER[k].name)+'</button>').join('');
   $('msRow').hidden=C.mode!=='afterski';
   $('msChips').innerHTML=MISSIONS.map(m=>'<button class="chip" data-ms="'+m.id+'" aria-pressed="'+(mission===m.id)+'">'+m.name+'</button>').join('');
@@ -1684,12 +1779,31 @@ function renderCareer(){
   $('cDesc').textContent=ev.desc+' '+(ev.mission?'Uppdrag: '+missionDesc(ev.mission):'Mål: '+(carSel===CAREER.length-1?'vinn för att bli världsmästare.':'topp '+ev.need+' för att gå vidare.'))+' Väder: '+WEATHER[ev.wx].name+'. Prispengar: '+kr(ev.prize)+(ev.mission?'.':' för vinst.')+(r?' Ditt bästa: '+(ev.mission?'klart':ord(r.pl)+' plats, '+evVal(ev,r.v))+'.':'');
   $('startBtn').disabled=!evOpen(carSel);$('startBtn').textContent='Starta tävlingen';
 }
+function pickDaily(){
+  const d=dailyFor(todayKey()),c=d.c;if(c!==C||!world)buildWorld(c);
+  wxKey=d.wx;WX=WEATHER[d.wx];applyEnv();document.body.classList.toggle('score',C.mode!=='time');$('lTitle').textContent='Dagens utmaning';
+  $('hint').textContent=C.mode==='time'?'← → styr · ↑ huka · ↓ broms · Mellanslag hopp · Esc paus':'Mellanslag hopp · i luften: ← → skruv · ↑ ↓ volt · X grab';
+  restoreMission();reset();
+}
+function renderDaily(){
+  const d=dailyFor(todayKey()),D=dailyState(),c=d.c,tm=c.mode==='time',dt=new Date();
+  const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+  $('dayBox').innerHTML='<div class="day"><span>Datum</span><b>'+dt.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})+'</b>'+
+    '<span>Bana</span><b>'+esc(c.title)+'</b><span>Väder</span><b>'+WEATHER[d.wx].name+'</b><span>Regel</span><b>'+esc(d.modName)+'</b>'+
+    '<span>Mål</span><b>'+(tm?'Under '+fmt(d.target):'Minst '+fp(d.target))+'</b>'+
+    '<span>Ditt bästa</span><b>'+(D.best===null?'–':tm?fmt(D.best):fp(D.best))+'</b>'+
+    '<div class="st '+(D.done?'ok':'no')+'">'+(D.done?'✓ Klarad idag'+(D.streak>1?' · 🔥 '+D.streak+' dagar i rad':''):'Belöning: '+kr(300+Math.min(300,50*((D.lastDone===yesterdayKey()?(D.streak||0)+1:1)-1)))+(D.lastDone===yesterdayKey()&&D.streak?' · 🔥 håll igång din svit på '+D.streak+' dagar':''))+'</div></div>';
+  $('cSub').textContent='Dagens utmaning · samma för alla, ny varje dag';
+  $('cDesc').textContent='Alla banor är öppna i dagens utmaning, även de du inte låst upp än. Resultatet räknas inte som rekord.';
+  $('startBtn').disabled=false;$('startBtn').textContent='Starta dagens utmaning';
+}
 function menuStart(){
+  if(menuTab==='dag'){pickDaily();dailyEv=dailyFor(todayKey());carEv=null;split=false;startRun();return;}
   if(menuTab==='karr'){if(!evOpen(carSel))return;pickEvent(carSel);carEv=CAREER[carSel];startRun();return;}
-  if(isLocked(C))return;carEv=null;startRun();
+  if(isLocked(C))return;carEv=null;dailyEv=null;split=twoP&&(C.mode==='time'||C.mode==='score');startRun();
 }
 function selectCourse(id){
-  const c=COURSES.find(x=>x.id===id)||COURSES[0];carEv=null;restoreMission();
+  const c=COURSES.find(x=>x.id===id)||COURSES[0];carEv=null;dailyEv=null;restoreMission();
   if(c!==C||!world)buildWorld(c);
   if(wxSel!=='slump'){wxKey=wxSel;WX=WEATHER[wxSel]||WEATHER.sol;}
   store('afterski.course',c.id);
@@ -1703,7 +1817,7 @@ function selectCourse(id){
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3();
 let animT=0,first=true,dfxS='';
 function visuals(dt){
-  animT+=dt;
+  if(visPass===0)animT+=dt;
   if(state==='shop'){shopVisuals(dt);return;}
   const onG=!P.air&&!P.grind,gy=Gv(P.x,P.z),y=onG?gy:P.y;
   root.position.set(P.x,y,P.z);
@@ -1725,7 +1839,7 @@ function visuals(dt){
     if(P.grind&&Math.random()<0.5)spray(1,0,0.3);
     if(P.v>0.5)addTrack();
   }
-  updParticles(dt);
+  if(visPass===0)updParticles(dt);
   // kamera
   let cp,cl;
   if(state==='menu'){
@@ -1753,7 +1867,15 @@ function visuals(dt){
   sun.target.position.set(P.x,y,P.z);sun.position.copy(sun.target.position).addScaledVector(SUN_DIR,180);
   fells.forEach(f=>f.m.position.set(camera.position.x+f.ox,camera.position.y+f.dy,camera.position.z+f.oz));
   sunSpr.position.copy(camera.position).addScaledVector(SUN_VIS,900);
-  updateChairs(dt);updSnow(dt,animT);music();
+  if(visPass===0){updateChairs(dt);updSnow(dt,animT);music();}
+  if(ghostMesh){
+    if(ghostData&&!split&&(state==='run'||state==='done'||state==='count')){
+      const S=ghostData.s,n=S.length/4,f=Math.min(n-1,Math.max(0,(state==='count'?0:runT)/0.05)),i=Math.floor(f),j=Math.min(n-1,i+1),u=f-i;
+      const gx=lerp(S[i*4],S[j*4],u),gz=lerp(S[i*4+2],S[j*4+2],u),gyy=lerp(S[i*4+1],S[j*4+1],u),ga=lerp(S[i*4+3],S[j*4+3],u);
+      ghostMesh.visible=f<n-1+20;ghostMesh.position.set(gx,Math.max(gyy,Gv(gx,gz)-0.05),gz);ghostMesh.rotation.set(0,-ga,0);
+    }else ghostMesh.visible=false;
+  }
+  if(gdT>0&&visPass===0){gdT-=dt;if(gdT<=0)$('gdelta').style.opacity=0;}
   coins.forEach(c=>{if(!c.taken)c.m.rotation.y+=dt*3;});
   movers.forEach(m=>m.g.position.set(m.x,groundY(m.x,m.z),m.z));
   if(state==='done'||(P.air&&C.mode==='bigair'))fans.forEach(f=>{f.g.position.y=f.y+Math.max(0,Math.sin(animT*9+f.ph))*0.25;});
@@ -1771,7 +1893,7 @@ function visuals(dt){
   }
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(trickT>0){trickT-=dt;if(trickT<=0)$('trick').style.opacity=0;}
-  if(state==='done'&&doneT>1.6&&!shown)finishAttempt();
+  if(!split&&state==='done'&&doneT>1.6&&!shown)finishAttempt();
   if(AC&&windG){
     const v=muted||paused?0:P.v;
     windG.gain.setTargetAtTime(Math.min(0.35,v*v*0.0006),AC.currentTime,0.1);windF.frequency.setTargetAtTime(250+v*25,AC.currentTime,0.1);
@@ -1786,6 +1908,7 @@ const STEP=1/120;let acc=0,last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(split&&SPL.length){splitFrame(dt);return;}
   if(!paused){acc+=dt;let n=0;while(acc>=STEP&&n<20){simStep(STEP);acc-=STEP;n++;}if(n>=20)acc=0;}
   visuals(paused?0:dt);
   renderer.render(scene,camera);
@@ -1795,12 +1918,85 @@ function frame(now){
   }else if(ghost.style.opacity!=='0')ghost.style.opacity='0';
 }
 
+/* ================= delad skärm ================= */
+const KM2={KeyA:[0,'left'],KeyD:[0,'right'],KeyW:[0,'up'],KeyS:[0,'down'],Space:[0,'jump'],KeyQ:[0,'grab'],ShiftLeft:[0,'grab'],KeyE:[0,'grab'],
+  ArrowLeft:[1,'left'],ArrowRight:[1,'right'],ArrowUp:[1,'up'],ArrowDown:[1,'down'],Enter:[1,'jump'],NumpadEnter:[1,'jump'],Numpad0:[1,'jump'],ShiftRight:[1,'grab'],Numpad1:[1,'grab'],Period:[1,'grab'],ControlRight:[1,'grab']};
+function newCtx(){return {k:{left:false,right:false,up:false,down:false,jump:false,grab:false},cp:new THREE.Vector3(),cl:new THREE.Vector3(),fov:62};}
+function saveCtx(c){Object.assign(c,{P,nextGate,passed,missed,penalty,crashes,score,mult,comboT,used,tricks,bestTrick,tuck,brake,grabV,camH,camY,first,shake,state,runT,doneT,lastTr,countT,lastCount,fov:camera.fov});c.cp.copy(camPos);c.cl.copy(camLook);}
+function loadCtx(c){({P,nextGate,passed,missed,penalty,crashes,score,mult,comboT,used,tricks,bestTrick,tuck,brake,grabV,camH,camY,first,shake,state,runT,doneT,lastTr,countT,lastCount}=c);camPos.copy(c.cp);camLook.copy(c.cl);camera.fov=c.fov;Object.assign(keys,c.k);}
+function startSplit(){
+  initAudio();carEv=null;dailyEv=null;split=true;
+  attempt=1;attempts=[];wxKey=wxSel==='slump'?WX_KEYS[Math.floor(Math.random()*WX_KEYS.length)]:wxSel;WX=WEATHER[wxKey]||WEATHER.sol;
+  applyGear();GE=defaultGE();ghostData=null;ghostRec=null;if(ghostMesh)ghostMesh.visible=false;
+  reset();state='count';countT=3;lastCount=9;paused=false;first=true;splitWait=0;
+  if(!splitClones.length)splitClones=[makeClone(palGear(),'Spelare 1'),makeClone(PAL2,'Spelare 2')];
+  const pg=palGear();splitClones[0].traverse(o=>{if(o.isMesh&&o.userData.role)o.material.color.setHex(pg[o.userData.role]);});
+  const c0=newCtx(),c1=newCtx();
+  P.x-=2.2;P.y=Hp(P.x,P.z);saveCtx(c0);
+  P=Object.assign({},P,{x:P.x+4.4});P.y=Hp(P.x,P.z);saveCtx(c1);c1.used={};
+  SPL=[c0,c1];curPl=0;loadCtx(c0);
+  document.body.classList.remove('menu');document.body.classList.add('split');$('splitHud').hidden=false;
+  ['menu','result','pause'].forEach(id=>$(id).classList.remove('on'));
+  if(wxKey!=='sol')toast('Väder: '+WX.name,'good');
+}
+function endSplit(){
+  if(!split&&!SPL.length)return;
+  split=false;SPL=[];curPl=0;visPass=0;splitClones.forEach(c=>c.visible=false);
+  document.body.classList.remove('split');$('splitHud').hidden=true;applyGear();resize();
+  renderer.setScissorTest(false);
+}
+function splitStep(n){for(let i=0;i<2;i++){curPl=i;loadCtx(SPL[i]);for(let j=0;j<n;j++)simStep(STEP);saveCtx(SPL[i]);}}
+function splitFrame(dt){
+  if(!paused){acc+=dt;let n=0;while(acc>=STEP&&n<20){acc-=STEP;n++;}if(n>=20)acc=0;splitStep(n);}
+  const w=innerWidth,h=innerHeight,hh=Math.floor(h/2),pals=[palGear(),PAL2];
+  renderer.setScissorTest(true);
+  for(let i=0;i<2;i++){
+    curPl=i;loadCtx(SPL[i]);visPass=i;paintMain(pals[i]);
+    const o=SPL[1-i],oc=splitClones[1-i];splitClones[i].visible=false;
+    oc.visible=true;oc.position.set(o.P.x,o.P.air?o.P.y:Gv(o.P.x,o.P.z),o.P.z);oc.rotation.set(0,-o.P.ang,0);
+    camera.aspect=w/hh;camera.updateProjectionMatrix();
+    visuals(paused?0:dt);
+    const y=i===0?h-hh:0;renderer.setViewport(0,y,w,hh);renderer.setScissor(0,y,w,hh);renderer.render(scene,camera);
+    saveCtx(SPL[i]);updSplitHud(i);
+  }
+  visPass=0;renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
+  splitClones.forEach(c=>c.visible=false);
+  if(!paused)checkSplitEnd(dt);
+}
+function splitTotal(c){return C.mode==='time'?(c.dnf?Infinity:c.runT+c.penalty):c.score;}
+function updSplitHud(i){
+  const c=SPL[i],el=$('sph'+i),fin=c.state==='done';el.classList.toggle('fin',fin);
+  if(C.mode==='time'){$('spT'+i).textContent=c.dnf?'Ej i mål':fmt(c.state==='count'?0:c.runT+(fin?c.penalty:0));$('spL'+i).textContent=fin?'I mål'+(c.penalty?' (+'+c.penalty+' s straff)':''):'Port '+c.passed+'/'+gates.length+(c.penalty?' · +'+c.penalty+' s':'');}
+  else{$('spT'+i).textContent=fp(c.score);$('spL'+i).textContent=fin?'I mål':'Kombo x'+c.mult+' · '+Math.round(c.P.v*3.6)+' km/h';}
+}
+function checkSplitEnd(dt){
+  const d=SPL.map(c=>c.state==='done');
+  if(d[0]!==d[1]){splitWait+=dt;if(splitWait>40){const i=d[0]?1:0;SPL[i].state='done';SPL[i].dnf=true;SPL[i].doneT=2;}}
+  if(SPL.every(c=>c.state==='done'&&c.doneT>1.6)&&!shown)showSplitResult();
+}
+function showSplitResult(){
+  shown=true;const t=SPL.map(splitTotal),tm=C.mode==='time';
+  const w=t[0]===t[1]?-1:tm?(t[0]<t[1]?0:1):(t[0]>t[1]?0:1);
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('resTitle').textContent=w<0?'Oavgjort!':'Spelare '+(w+1)+' vinner!';$('stars').innerHTML='';
+  const rows=[];SPL.forEach((c,i)=>{rows.push(['Spelare '+(i+1),tm?(c.dnf?'Ej i mål':fmt(t[i])):fp(t[i]),1]);
+    if(tm)rows.push(['  Portar · straff',c.passed+'/'+gates.length+' · +'+c.penalty+' s']);else rows.push(['  Trick · bästa',c.tricks+' · '+(c.bestTrick?c.bestTrick.name:'–')]);
+    rows.push(['  Krascher',String(c.crashes)]);});
+  if(w>=0&&tm&&isFinite(t[1-w]))rows.push(['Marginal',(Math.abs(t[0]-t[1])).toFixed(2).replace('.',',')+' s']);
+  $('rows').innerHTML=rows.map(r=>r[2]?'<span class="tot">'+esc(r[0])+'</span><span class="tot">'+esc(r[1])+'</span>':'<span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span>').join('');
+  $('goal').textContent='Båda åker med samma standardutrustning – rättvist race. Byt bana i menyn eller kör igen.';
+  $('ranking').innerHTML='';$('nextBtn').hidden=true;$('againBtn').className='';$('againBtn').textContent='Kör igen';$('menuBtn').textContent='Meny';
+  $('result').classList.add('on');$('againBtn').focus();
+  beep(784,0.15);setTimeout(()=>beep(1046,0.3),160);
+}
+
 /* ================= styrning ================= */
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyX:'grab',ShiftLeft:'grab',ShiftRight:'grab',KeyK:'grab'};
-function setPause(on){if(state!=='run'&&state!=='count'&&!paused)return;paused=on;$('pause').classList.toggle('on',on);if(on)$('resumeBtn').focus();}
+function setPause(on){const st=split&&SPL.length?(SPL.some(c=>c.state==='run'||c.state==='count')?'run':'done'):state;if(st!=='run'&&st!=='count'&&!paused)return;paused=on;$('pause').classList.toggle('on',on);if(on)$('resumeBtn').focus();}
 addEventListener('keydown',e=>{
   if(state==='bar'&&chPhase==='end'&&CH_KEYS[e.code]&&performance.now()-chEndT<2000){e.preventDefault();return;}
   if(state==='bar'&&chOn&&CH_KEYS[e.code]){e.preventDefault();if(!e.repeat)chPress(CH_KEYS[e.code],true);return;}
+  if(split&&SPL.length&&KM2[e.code]&&!$('result').classList.contains('on')&&!paused){const [i,k]=KM2[e.code];SPL[i].k[k]=true;e.preventDefault();return;}
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter')&&state!=='run'&&state!=='count')return;
   if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault();return;}
   if(state==='shop'){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)shopAct();}else if(e.code==='Escape')exitShop();else if(e.code==='KeyM')toggleMute();return;}
@@ -1816,9 +2012,11 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'||e.code==='KeyP')setPause(!paused);
   if(e.code==='KeyM')toggleMute();
 });
-addEventListener('keyup',e=>{if(CH_KEYS[e.code]&&chOn)chPress(CH_KEYS[e.code],false);if(KM[e.code])keys[KM[e.code]]=false;if(e.code==='Space')keys.jump=false;});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='run')setPause(true);});
-$('startBtn').onclick=()=>menuStart();$('nextBtn').onclick=()=>{const i=CAREER.indexOf(carEv)+1;if(i>0&&i<CAREER.length&&evOpen(i)){pickEvent(i);carEv=CAREER[i];startRun();}};$('shopBtn').onclick=()=>enterShop();$('resShopBtn').onclick=()=>{reset();enterShop();};$('shAct').onclick=()=>{shopAct();$('shAct').blur();};$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
+addEventListener('keyup',e=>{if(split&&SPL.length&&KM2[e.code]){const [i,k]=KM2[e.code];SPL[i].k[k]=false;}if(CH_KEYS[e.code]&&chOn)chPress(CH_KEYS[e.code],false);if(KM[e.code])keys[KM[e.code]]=false;if(e.code==='Space')keys.jump=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;SPL.forEach(c=>{for(const k in c.k)c.k[k]=false;});if(state==='run')setPause(true);});
+$('startBtn').onclick=()=>menuStart();
+$('ghostChip').onclick=()=>{ghostOn=!ghostOn;store('afterski.ghostOn',ghostOn?'1':'0');renderMenu();};
+$('twoChip').onclick=()=>{twoP=!twoP;renderMenu();};$('nextBtn').onclick=()=>{const i=CAREER.indexOf(carEv)+1;if(i>0&&i<CAREER.length&&evOpen(i)){pickEvent(i);carEv=CAREER[i];startRun();}};$('shopBtn').onclick=()=>enterShop();$('resShopBtn').onclick=()=>{endSplit();dailyEv=null;carEv=null;reset();enterShop();};$('shAct').onclick=()=>{shopAct();$('shAct').blur();};$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
 $('resumeBtn').onclick=()=>setPause(false);$('restartBtn').onclick=()=>startRun();$('quitBtn').onclick=toMenu;
 $('aBeer').onclick=barBeer;$('aWater').onclick=barWater;$('aKorv').onclick=barKorv;$('aRound').onclick=barRound;$('aLeave').onclick=leaveBar;
 $('aChal').onclick=openChal;$('chGo').onclick=startChal;$('chBack').onclick=chBackToBar;$('aDarts').onclick=startDarts;$('dartThrow').onclick=throwDart;$('dartC').onclick=throwDart;
@@ -2065,7 +2263,10 @@ const FJ=window.FJ={auto:false,trick:false,start:()=>startRun(),select:selectCou
   fast(n){for(let i=0;i<n;i++)simStep(STEP);},
   get P(){return P;},get rails(){return RAILS;},Hp:(x,z)=>Hp(x,z),
   bar:{beer:()=>barBeer(),water:()=>barWater(),korv:()=>barKorv(),round:()=>barRound(),leave:()=>leaveBar(),darts:v=>{dartsBest=v;}},
-  setDrunk(v){drunk=v;},setMoney(v){money=v;},get SZ(){return SZ;},get world(){return world;},get obs(){return buckets;},career:{start(i){menuTab='karr';pickEvent(i);carEv=CAREER[i];startRun();},get res(){return career.res;},set res(v){career.res=v;store('afterski.career',JSON.stringify(career));},rival:(i)=>RIVALS.map(r=>rivalVal(CAREER[i],r)),standings:()=>standings(),get ev(){return carEv&&carEv.id;},tab(t){menuTab=t;renderMenu();},pick(i){pickEvent(i);renderMenu();}},totalStars:()=>totalStars(),shop:{apply:()=>{applyGear();applyEnv();},enter:()=>enterShop(),exit:()=>exitShop(),act:()=>shopAct(),get SP(){return SP;},get sel(){return shopSel&&(shopSel.exit?'exit':shopSel.cat+':'+shopSel.item.id);},get items(){return shopItems.map(i=>({id:i.cat+':'+i.item.id,ip:i.ip}));},get wallet(){return wallet;},set wallet(v){wallet=v;saveGear();},get equip(){return equip;},get owned(){return owned;},get GE(){return GE;}},chal:{offer(id){chOffer=id;chRolled=true;chUsed=false;chWon=false;renderBar();},open:()=>openChal(),start:()=>startChal(),back:()=>chBackToBar(),set auto(v){chAuto=v;},step(sec){for(let i=0;i<sec*60&&chPhase!=='end';i++)chStep(1/60);chDraw();},get state(){return {chOffer,chRolled,chUsed,chWon,chPhase,chOn,beers,t:+chT.toFixed(2),p:chS.p};}},geo:z=>({cx:cx(z),hw:hw(z),FZ}),gates:()=>gates,
+  setDrunk(v){drunk=v;},setMoney(v){money=v;},get SZ(){return SZ;},get world(){return world;},get obs(){return buckets;},
+  split:{start(id){FJ.select(id);twoP=true;split=true;startRun();},fast(n){splitStep(n);},get st(){return SPL.map(c=>({state:c.state,z:Math.round(c.P.z),runT:+c.runT.toFixed(2),passed:c.passed,score:Math.round(c.score),dnf:!!c.dnf}));},end:()=>endSplit(),get on(){return split;}},
+  daily:{today:()=>{const d=dailyFor(todayKey());return {course:d.course,wx:d.wx,mod:d.mod,target:d.target};},forKey:k=>{const d=dailyFor(k);return d.course+'/'+d.wx+'/'+d.mod+'/'+d.target;},start(){menuTab='dag';menuStart();},get state(){return dailyState();},set ev(v){dailyEv=v;},get ev(){return dailyEv;}},
+  ghost:{get data(){return ghostData;},get rec(){return ghostRec&&{n:ghostRec.s.length/4,g:ghostRec.g.length};},get mesh(){return ghostMesh&&{v:ghostMesh.visible,x:ghostMesh.position.x,z:ghostMesh.position.z};},set on(v){ghostOn=v;}},career:{start(i){menuTab='karr';pickEvent(i);carEv=CAREER[i];startRun();},get res(){return career.res;},set res(v){career.res=v;store('afterski.career',JSON.stringify(career));},rival:(i)=>RIVALS.map(r=>rivalVal(CAREER[i],r)),standings:()=>standings(),get ev(){return carEv&&carEv.id;},tab(t){menuTab=t;renderMenu();},pick(i){pickEvent(i);renderMenu();}},totalStars:()=>totalStars(),shop:{apply:()=>{applyGear();applyEnv();},enter:()=>enterShop(),exit:()=>exitShop(),act:()=>shopAct(),get SP(){return SP;},get sel(){return shopSel&&(shopSel.exit?'exit':shopSel.cat+':'+shopSel.item.id);},get items(){return shopItems.map(i=>({id:i.cat+':'+i.item.id,ip:i.ip}));},get wallet(){return wallet;},set wallet(v){wallet=v;saveGear();},get equip(){return equip;},get owned(){return owned;},get GE(){return GE;}},chal:{offer(id){chOffer=id;chRolled=true;chUsed=false;chWon=false;renderBar();},open:()=>openChal(),start:()=>startChal(),back:()=>chBackToBar(),set auto(v){chAuto=v;},step(sec){for(let i=0;i<sec*60&&chPhase!=='end';i++)chStep(1/60);chDraw();},get state(){return {chOffer,chRolled,chUsed,chWon,chPhase,chOn,beers,t:+chT.toFixed(2),p:chS.p};}},geo:z=>({cx:cx(z),hw:hw(z),FZ}),gates:()=>gates,
   info(){return {chOffer,chWon,leg2,money,beers,drunk,homeT,patrol,missedBar,coinMoney,roundBought,crashesHome,wx:wxKey,course:C.id,state,runT,penalty,missed,passed,crashes,gates:gates.length,v:P.v,z:P.z,y:P.y,air:P.air,grind:!!P.grind,score,tricks,mult,attempt,attempts:attempts.slice(),best:bestTrick};}};
 
 selectCourse(store('afterski.course')||'salen1');

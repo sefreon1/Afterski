@@ -95,10 +95,28 @@ Uppdrag:
 
 Kryssa i *Barnläge* i menyn för att få varm choklad i stället för öl.
 
+## Spöke
+
+Slå ditt rekord på en tidsbana så sparas åket som ett spöke. Nästa gång åker en genomskinlig kopia av dig bredvid, och vid varje port ser du om du ligger före (grönt) eller efter (rött). Spöket slås av och på med knappen "Spöke" i menyn.
+
+## Dagens utmaning
+
+Fliken **Dagens** visar en ny utmaning varje dag: samma för alla, med bana, väder och ofta en specialregel (högre hopp, isig pist, tung snö eller spegelvänd styrning). Klarar du målet får du 300 kr. Klarar du utmaningen flera dagar i rad växer belöningen med 50 kr per dag, upp till 600 kr. Dagens utmaning låser upp alla banor men räknas inte som rekord.
+
+## Två spelare
+
+Välj "2 spelare" i menyn (fungerar på slalom- och poängbanor) för delad skärm. Båda åker med samma standardutrustning.
+
+| | Spelare 1 (övre) | Spelare 2 (nedre) |
+|---|---|---|
+| Styr / huka / broms | W A S D | piltangenter |
+| Hopp | mellanslag | Enter / Numpad 0 |
+| Grabs | Q, vänster Shift, E | höger Shift, punkt, Numpad 1, höger Ctrl |
+
 ## Plan
 
 1. **Steg 1 – klart:** Sälenbacke med slalomportar, hinder (granar, snökanoner, pistmaskin), tidtagning, stjärnor och rekord
 2. **Steg 2 – klart:** hopp, tricks (skruvar, volter, grabs), räcken och lådor, kombomultiplikator, banorna Snowpark (slopestyle) och Big Air (3 försök)
 3. **Steg 3 – klart:** Alperna (storslalom med stenblock, glaciärsprickor och kor), fem väderlägen, skymning, och **afterski** med uppdrag, öl som gör åkningen svårare, pilkastning och pistpatrull
 4. **Steg 4 – klart:** stjärnor som låser upp banor, två nya banor (Nattslalom och Störtlopp) och karriärläge med tio tävlingar, resultatlistor, cuppoäng och VM-final
-5. **Steg 5:** spöken, dagens utmaning, delad skärm och finputs
+5. **Steg 5 – klart:** spöke att tävla mot, dagens utmaning med regler och svit, två spelare på delad skärm
