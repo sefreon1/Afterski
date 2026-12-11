@@ -37,6 +37,12 @@ Väljs i menyn före start: **Sol**, **Snöfall**, **Dimma**, **Snöstorm** (sid
 
 Samla mynt på vägen ner – på afterskin kostar allt pengar. Stanna i den orange ringen vid Våffelstugan för att gå in. Där kan du beställa öl (60 kr), dricka vatten, äta korv med bröd, kasta pil (vinn 100 kr) eller bjuda hela stugan på en runda (300 kr). Sen ska du hem till byn, i mörkret och med pistmaskiner i backen.
 
+**Utmaningar för gratis öl:** ibland utmanar bartendern dig, högst en gång per afterski och ibland inte alls. Du får ett försök, och klarar du det bjuder huset på en öl. Ju fler öl du redan druckit, desto svårare blir det.
+- **Dansbandsdansen** – tryck rätt pil i takt med musiken, minst 9 av 12
+- **Armbrytning mot Stor-Bengt** – hamra på mellanslag och tryck ner hans arm
+- **Bär brickan** – håll balansen på en bricka full med glas i 8 sekunder
+- **Karaoke** – håll tonen i det gula fältet genom refrängen
+
 Öl gör åkningen svårare: styrningen blir trög, åkaren vinglar, kameran gungar, synen blir dubbel, och vid många öl byter vänster och höger plats och man får hicka. Kraschar man med för mycket i blodet stoppar pistpatrullen en efter andra gången.
 
 Uppdrag:
