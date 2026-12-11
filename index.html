@@ -151,6 +151,7 @@ body.split .hud{display:none}
 .gearRow b{color:#ffc21a}
 #touch{position:fixed;inset:auto 0 0 0;display:none;grid-template-columns:repeat(3,72px);justify-content:space-between;gap:10px 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
 #touch button{pointer-events:auto;width:72px;height:72px;border-radius:50%;background:rgba(12,28,54,.55);font-size:17px;padding:0}
+#gmBtn{position:fixed;left:12px;bottom:12px;min-height:44px;font-size:15px;padding:6px 14px;background:rgba(12,28,54,.6);display:none}
 #mute{position:fixed;right:12px;bottom:12px;min-height:44px;font-size:15px;padding:6px 14px;background:rgba(12,28,54,.6)}
 #ghost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #dfx{position:fixed;inset:0;pointer-events:none;display:none;-webkit-mask-image:radial-gradient(ellipse at center,transparent 30%,#000 80%);mask-image:radial-gradient(ellipse at center,transparent 30%,#000 80%)}
@@ -350,7 +351,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="shHint" id="shHint">← → vänd · ↑ ↓ gå · Mellanslag köp/använd · Esc lämna</div>
 </div>
 <div id="touch"><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="right">▶</button><button data-k="grab">Grab</button><button data-k="down">▼</button><button data-k="jump">Hopp</button></div>
-<button id="mute">Ljud: på</button>
+<button id="mute">Ljud: på</button><button id="gmBtn" aria-label="Paus och meny">☰ Meny</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1905,7 +1906,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 const STEP=1/120;let acc=0,last=performance.now();
 function frame(now){
-  requestAnimationFrame(frame);updTouch();
+  requestAnimationFrame(frame);updTouch();updMenuBtn();
   const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(split&&SPL.length){splitFrame(dt);return;}
   if(!paused){acc+=dt;let n=0;while(acc>=STEP&&n<20){simStep(STEP);acc-=STEP;n++;}if(n>=20)acc=0;}
@@ -2022,10 +2023,12 @@ $('aChal').onclick=openChal;$('chGo').onclick=startChal;$('chBack').onclick=chBa
 $('dartBack').onclick=()=>{stopDarts();$('bar').classList.remove('busy');$('darts').hidden=true;$('acts').hidden=false;renderBar();$('aDarts').focus();};
 $('kids').onchange=e=>{kids=e.target.checked;store('afterski.kids',kids?'1':'0');renderMenu();};
 function toggleMute(){muted=!muted;$('mute').textContent='Ljud: '+(muted?'av':'på');}
+$('gmBtn').onclick=()=>{$('gmBtn').blur();initAudio();if(state==='shop')exitShop();else setPause(true);};
 $('mute').onclick=()=>{initAudio();toggleMute();$('mute').blur();};
 const COARSE=matchMedia('(pointer:coarse)').matches;let touchShown=null;
 function updTouch(){const on=COARSE&&!paused&&(state==='run'||state==='count'||state==='shop');
   if(on===touchShown)return;touchShown=on;$('touch').style.display=on?'grid':'none';const m=$('mute').style;m.bottom=on?'180px':'';m.display=(COARSE&&!on)?'none':'';}
+let menuShown=null;function updMenuBtn(){const on=!paused&&(state==='run'||state==='count'||state==='shop');if(on===menuShown)return;menuShown=on;const b=$('gmBtn').style;b.display=on?'block':'none';b.bottom=COARSE?'180px':'';}
 updTouch();
 document.querySelectorAll('#touch button').forEach(b=>{
   const k=b.dataset.k;
