@@ -1906,7 +1906,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 const STEP=1/120;let acc=0,last=performance.now();
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);updTouch();
   const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(split&&SPL.length){splitFrame(dt);return;}
   if(!paused){acc+=dt;let n=0;while(acc>=STEP&&n<20){simStep(STEP);acc-=STEP;n++;}if(n>=20)acc=0;}
@@ -2024,7 +2024,10 @@ $('dartBack').onclick=()=>{stopDarts();$('bar').classList.remove('busy');$('dart
 $('kids').onchange=e=>{kids=e.target.checked;store('afterski.kids',kids?'1':'0');renderMenu();};
 function toggleMute(){muted=!muted;$('mute').textContent='Ljud: '+(muted?'av':'på');}
 $('mute').onclick=()=>{initAudio();toggleMute();$('mute').blur();};
-if(matchMedia('(pointer:coarse)').matches){$('touch').style.display='flex';$('mute').style.bottom='180px';}
+const COARSE=matchMedia('(pointer:coarse)').matches;let touchShown=null;
+function updTouch(){const on=COARSE&&!paused&&(state==='run'||state==='count'||state==='shop');
+  if(on===touchShown)return;touchShown=on;$('touch').style.display=on?'flex':'none';const m=$('mute').style;m.bottom=on?'180px':'';m.display=(COARSE&&!on)?'none':'';}
+updTouch();
 document.querySelectorAll('#touch button').forEach(b=>{
   const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{keys[k]=true;b.setPointerCapture(e.pointerId);e.preventDefault();});
