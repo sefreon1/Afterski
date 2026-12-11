@@ -29,6 +29,26 @@ På mobil finns knappar på skärmen.
 | Alperna · Storslalom | 22 portar, stenblock, glaciärsprickor, kor | Tid (+5 s per missad port) |
 | Sälen · Afterski | Åk ner till stugan, stanna i ringen, ta dig hem i skymningen | Uppdrag (1 stjärna per klarat uppdrag) |
 
+## Plånbok och skidshoppen
+
+Varje åk ger pengar till plånboken, som sparas mellan gångerna: 30 kr för att åka, 20 kr per stjärna och 100 kr extra för varje ny stjärna. På afterskin får du betalt för klarade uppdrag och halva det du har kvar i fickan. Du börjar med 250 kr.
+
+I **skidshoppen** (knapp i menyn och på resultatskärmen) går du runt med pilarna. Ställ dig vid en vara för att se dess egenskaper jämfört med det du har nu, och tryck mellanslag för att köpa eller använda den. Du har bara ett par skidor åt gången: när du köper nya **byter du in de gamla** för halva priset.
+
+| Skidor | Pris | Fart | Sväng | Hopp | Stabilitet |
+|---|---|---|---|---|---|
+| Hyrskidor | 0 kr | 2 | 2 | 2 | 2 |
+| Retro 1987 | 350 kr | 3 | 2 | 3 | 1 |
+| Pistkarvare SL | 700 kr | 3 | 5 | 1 | 3 |
+| Twin Tip Park | 800 kr | 2 | 3 | 5 | 3 |
+| Storslalom GS | 1 300 kr | 5 | 3 | 1 | 4 |
+| Fjällkungen Pro | 2 600 kr | 5 | 4 | 4 | 5 |
+
+- **Fart:** mindre luft- och snömotstånd. **Sväng:** snabbare svängar, mindre fartförlust i svängen och bättre grepp på is. **Hopp:** högre hopp och snabbare skruvar och volter. **Stabilitet:** tål sämre landningar, mindre vinglande, sidvind och obalans på räcken.
+- **Hjälmar:** standard, mössa med tofs (snygg men inget skydd), säkerhetshjälm (snabbare upp efter krasch) och racinghjälm (skydd och aerodynamik).
+- **Glasögon:** gula dimglasögon och spegelglas ger längre sikt i dimma, snöfall och storm.
+- **Dräkter:** fyra för stilen och en racingdräkt med mindre luftmotstånd.
+
 ## Väder
 
 Väljs i menyn före start: **Sol**, **Snöfall**, **Dimma**, **Snöstorm** (sidvind, dålig sikt) och **Isig pist** (mindre grepp, hårdare landningar).
